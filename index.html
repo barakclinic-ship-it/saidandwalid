@@ -28,13 +28,16 @@ body{overflow:hidden;overscroll-behavior:none}
 .vtmid{flex:0 0 1px;background:#222;position:relative}
 .vtmid button{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:1px solid #222;background:#fff;color:#222;font-size:13px;line-height:1;padding:0;z-index:1}
 
+.vtmid button.vtside{width:26px;height:26px;display:flex;align-items:center;justify-content:center}
+#vtShare{left:calc(50% + 44px)}#vtInstall{left:calc(50% - 44px)}.vtside[hidden]{display:none}
+.vttoast{position:fixed;left:50%;top:50%;transform:translate(-50%,24px);background:#222;color:#fff;padding:10px 14px;border-radius:10px;font-size:.9em;max-width:80vw;text-align:center;z-index:10001}
 </style>
 </head>
 <body>
 <div id="vt" class="vt">
   <div class="vtbar red flip"><button class="vtbtn" id="vtB"><span class="vtl" id="vtBL"></span><span class="vts" id="vtBS"></span></button><button class="vtglobe vtspk" id="vtBSpk" aria-label="replay" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button><label class="vtglobe"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><select class="vtsel" id="vtBSel" aria-label="language"></select></label></div>
   <div class="vtp flip"><canvas class="vtwave" id="vtBWave"></canvas><div class="vtmain" id="vtBOut"></div><div class="vtsm" id="vtBEcho"></div></div>
-  <div class="vtmid"><button id="vtClose" aria-label="ניקוי">↺</button></div>
+  <div class="vtmid"><button id="vtShare" class="vtside" aria-label="שיתוף"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.9l7.6-4.3M8.2 13.1l7.6 4.3"/></svg></button><button id="vtClose" aria-label="ניקוי">↺</button><button id="vtInstall" class="vtside" aria-label="התקנה" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg></button></div><div id="vtToast" class="vttoast" hidden></div>
   <div class="vtp"><canvas class="vtwave" id="vtAWave"></canvas><div class="vtmain" id="vtAOut"></div><div class="vtsm" id="vtAEcho"></div></div>
   <div class="vtbar blue"><button class="vtbtn" id="vtA"><span class="vtl" id="vtAL"></span><span class="vts" id="vtAS"></span></button><button class="vtglobe vtspk" id="vtASpk" aria-label="replay" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button><label class="vtglobe"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><select class="vtsel" id="vtASel" aria-label="שפה"></select></label></div>
 </div>
@@ -105,5 +108,18 @@ for(const k of["A","B"])$("vt"+k+"Spk").onclick=()=>{if(last[k])say(last[k][0],l
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 <script>(function(){const f=()=>{const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;document.documentElement.style.setProperty("--vth",h+"px")};f();addEventListener("resize",f);if(window.visualViewport)visualViewport.addEventListener("resize",f);addEventListener("orientationchange",()=>setTimeout(f,300))})()</script>
+<script>
+(function(){const $=id=>document.getElementById(id);let dp=null;
+const toast=t=>{const e=$("vtToast");e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,2600)};
+const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;if(!standalone())$("vtInstall").hidden=false});
+addEventListener("appinstalled",()=>{$("vtInstall").hidden=true;toast("הותקן ✓")});
+if(!standalone()&&/iphone|ipad/i.test(navigator.userAgent))$("vtInstall").hidden=false;
+$("vtInstall").onclick=async()=>{if(dp){dp.prompt();const r=await dp.userChoice;dp=null;if(r.outcome==="accepted")$("vtInstall").hidden=true}else toast("שיתוף ← הוספה למסך הבית")};
+$("vtShare").onclick=async()=>{const d={title:"מתרגם קולי",text:"מתרגם קולי לשיחה פנים מול פנים",url:location.origin+location.pathname};
+ try{if(navigator.share){await navigator.share(d);return}}catch(e){if(e.name==="AbortError")return}
+ try{await navigator.clipboard.writeText(d.url);toast("הקישור הועתק")}catch(e){toast(d.url)}};
+})();
+</script>
 </body>
 </html>
