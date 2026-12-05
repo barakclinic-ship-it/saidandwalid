@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <meta name="theme-color" content="#2f5f9e">
 <title>מתרגם קולי</title>
 <link rel="manifest" href="manifest.json">
@@ -11,7 +11,7 @@
 <style>
 html,body{margin:0;height:100%;background:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Hebrew",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 body{overflow:hidden;overscroll-behavior:none}
-.vt{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100vh;height:100dvh;margin:0;z-index:10000;display:flex;flex-direction:column;background:#fff;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);box-sizing:border-box}
+.vt{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:var(--vth,100vh);margin:0;z-index:10000;display:flex;flex-direction:column;background:#fff;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;box-sizing:border-box}
 
 .vt[hidden]{display:none}
 .vtbar{flex:0 0 13%;min-height:0;position:relative;display:flex;transition:filter .2s}.vtbar.blue{background:#2f5f9e}.vtbar.red{background:#b3343a}.vtbar.flip{transform:rotate(180deg)}
@@ -104,5 +104,6 @@ for(const k of["A","B"])$("vt"+k+"Spk").onclick=()=>{if(last[k])say(last[k][0],l
 })();
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+<script>(function(){const f=()=>{const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;document.documentElement.style.setProperty("--vth",h+"px")};f();addEventListener("resize",f);if(window.visualViewport)visualViewport.addEventListener("resize",f);addEventListener("orientationchange",()=>setTimeout(f,300))})()</script>
 </body>
 </html>
