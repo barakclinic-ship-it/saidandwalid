@@ -58,10 +58,11 @@ body{overflow:hidden;overscroll-behavior:none}
 .vtpop form{background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:14px;display:flex;gap:8px;width:min(92vw,420px)}
 .vtpop input{flex:1;min-width:0;font:inherit;font-size:20px;padding:10px 12px;border:1px solid #cfd8e6;border-radius:10px}
 .vtpop button{border:0;border-radius:10px;padding:0 14px;font-size:18px;cursor:pointer}.vtpop .ok{background:#2f5f9e;color:#fff}.vtpop .x{background:#eee;color:#333}
+.vtspk.ping{animation:spkping .6s ease}@keyframes spkping{0%{box-shadow:0 0 0 0 rgba(255,255,255,.9)}100%{box-shadow:0 0 0 18px rgba(255,255,255,0)}}
 </style>
 </head>
 <body>
-<div id="splash" class="splash"><img src="icon-512.png" alt=""><div class="ver">v15</div></div>
+<div id="splash" class="splash"><img src="icon-512.png" alt=""><div class="ver">v16</div></div>
 <div id="vt" class="vt">
   <div class="vtbar red flip"><button class="vtbtn" id="vtB"><span class="vtl" id="vtBL"></span><span class="vts" id="vtBS"></span></button><button class="vtglobe vtspk" id="vtBSpk" aria-label="replay" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button><label class="vtglobe"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><select class="vtsel" id="vtBSel" aria-label="language"></select></label></div>
   <div class="vtp flip"><canvas class="vtwave" id="vtBWave"></canvas><div class="vtmain" id="vtBOut"></div><div class="vtsm" id="vtBEcho"></div></div>
@@ -117,7 +118,7 @@ function sayAudio(t,bcp,side){try{if(AUD){try{AUD.pause()}catch(e){}}const l2=bc
  const au=AUD=PLAYER;const tok=au._tok=(au._tok||0)+1;
  const play=()=>{if(i>=parts.length||au._tok!==tok)return;au.src=URLS[k](encodeURIComponent(parts[i]));au.play().catch(e=>{lastErr=e&&e.name||"play";fail()})};
  const fail=()=>{if(failed||i>=parts.length||au._tok!==tok)return;if(au.error)lastErr="media"+au.error.code;if(++k<URLS.length){play();return}failed=true;ttsVoice(parts.slice(i).join(" "),bcp,side,lastErr)};
- au.onplay=()=>{if(side){wave[side].on=true;kick(side,.6)}};au.ontimeupdate=()=>{if(side)kick(side,.35)};
+ au.onplay=()=>{if(side){wave[side].on=true;kick(side,.6);const n=$("vt"+side+"Echo");if(n&&/^🔊|^🔇/.test(n.textContent))n.textContent="🔊"}};au.ontimeupdate=()=>{if(side)kick(side,.35)};
  au.onended=()=>{if(au._tok!==tok)return;i++;if(i<parts.length)play();else if(side)wave[side].on=false};au.onerror=fail;
  play()}catch(e){ttsVoice(t,bcp,side,"err")}}
 function say(t,bcp,side){if(!VOICES.length)loadV();try{speechSynthesis.cancel()}catch(e){}sayAudio(t,bcp,side)}
@@ -154,7 +155,7 @@ function listen(side,ptt){
 }
 paint(true);try{speechSynthesis.getVoices()}catch(e){}
 $("vtClose").onclick=async()=>{try{stop()}catch(e){}try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.reload()};
-for(const k of["A","B"])$("vt"+k+"Spk").onclick=()=>{if(last[k])say(last[k][0],last[k][1],k)};async function doTr(side,t){const other=side==="A"?"B":"A",me=L[lang[side]],to=L[lang[other]],out=$("vt"+other+"Out");
+for(const k of["A","B"])$("vt"+k+"Spk").onclick=()=>{const b=$("vt"+k+"Spk");b.classList.remove("ping");void b.offsetWidth;b.classList.add("ping");unlockAudio();if(last[k]){vtNote(k,"🔊 …");say(last[k][0],last[k][1],k)}else vtNote(k,"אין עדיין תרגום להשמעה")};async function doTr(side,t){const other=side==="A"?"B":"A",me=L[lang[side]],to=L[lang[other]],out=$("vt"+other+"Out");
  lastSrc[side]=t;$("vt"+side+"Echo").textContent=t;$("vt"+side+"Edit").classList.add("has");
  out.textContent="…";out.dataset.used="1";const res=await tr(t,me[2],to[2]);
  if(!res){out.textContent=to[7];return}out.textContent=res;last[other]=[res,to[1]];$("vt"+other+"Spk").disabled=false;say(res,to[1],other)}
