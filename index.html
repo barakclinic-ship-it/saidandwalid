@@ -61,10 +61,22 @@ body{overflow:hidden;overscroll-behavior:none}
 .vtspk.ping{animation:spkping .6s ease}@keyframes spkping{0%{box-shadow:0 0 0 0 rgba(255,255,255,.9)}100%{box-shadow:0 0 0 18px rgba(255,255,255,0)}}
 #vtInstall.nudge{animation:nudge 1.1s ease both}
 @keyframes nudge{0%{transform:translate(-50%,-50%)}12%{transform:translate(-50%,-50%) scale(1.35) rotate(-12deg);background:#2f5f9e;color:#fff;border-color:#2f5f9e}24%{transform:translate(-50%,-50%) scale(1.35) rotate(12deg)}36%{transform:translate(-50%,-50%) scale(1.35) rotate(-10deg)}48%{transform:translate(-50%,-65%) scale(1.3) rotate(8deg)}60%{transform:translate(-50%,-50%) scale(1.3) rotate(0);background:#2f5f9e;color:#fff}80%{transform:translate(-50%,-50%) scale(1.1)}100%{transform:translate(-50%,-50%)}}
+/* softer press, centered install, bigger quiet icons */
+.vtbar.on{filter:brightness(1.08)!important;box-shadow:0 0 0 2px rgba(255,255,255,.45) inset,0 0 16px 2px rgba(255,255,255,.25)!important;animation:vtglow2 1.4s ease-in-out infinite!important}
+@keyframes vtglow2{50%{box-shadow:0 0 0 3px rgba(255,255,255,.6) inset,0 0 22px 4px rgba(255,255,255,.35)}}
+.vtdot{box-shadow:0 0 10px 2px rgba(255,255,255,.45)!important}
+#vtInstall{left:50%!important}#vtClose{left:calc(50% - 50px)!important}#vtShare{left:calc(50% + 50px)!important}
+.vtmid:has(#vtInstall[hidden]) #vtClose{left:50%!important}
+.vtmid button{width:38px!important;height:38px!important;font-size:16px!important}
+.vtmid button.vtside{width:36px!important;height:36px!important}
+.vtmid button svg{width:19px!important;height:19px!important}
+.vtglobe{width:42px!important;height:42px!important;border-color:rgba(255,255,255,.6)!important}.vtglobe svg{width:22px!important;height:22px!important}
+.vtedit{width:40px!important;height:40px!important}.vtedit svg{width:20px!important;height:20px!important}
+.vtundo{font-size:.95em!important;padding:6px 14px!important}
 </style>
 </head>
 <body>
-<div id="splash" class="splash"><img src="icon-512.png?v=17" alt=""><div class="ver">v19</div></div>
+<div id="splash" class="splash"><img src="icon-512.png?v=17" alt=""><div class="ver">v20</div></div>
 <div id="vt" class="vt">
   <div class="vtbar red flip"><button class="vtbtn" id="vtB"><span class="vtl" id="vtBL"></span><span class="vts" id="vtBS"></span></button><button class="vtglobe vtspk" id="vtBSpk" aria-label="replay" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button><label class="vtglobe"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><select class="vtsel" id="vtBSel" aria-label="language"></select></label></div>
   <div class="vtp flip"><canvas class="vtwave" id="vtBWave"></canvas><div class="vtmain" id="vtBOut"></div><div class="vtsm" id="vtBEcho"></div></div>
@@ -97,7 +109,7 @@ const L={
 };
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const vt=document.getElementById("vt");const $=id=>document.getElementById(id);let rec=null,busy=null;
 const get=(k,d)=>{try{return localStorage.getItem("targem:vt-"+k)||d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem("targem:vt-"+k,v)}catch(e){}};
-const QP=new URLSearchParams(location.search);let lang={A:get("A",L[QP.get("a")]?QP.get("a"):"en"),B:get("B",L[QP.get("b")]?QP.get("b"):"ja")};const last={A:null,B:null};
+const QP=new URLSearchParams(location.search);if(!get("init20","")){try{localStorage.removeItem("targem:vt-A");localStorage.removeItem("targem:vt-B")}catch(e){}put("init20","1")}let lang={A:get("A",L[QP.get("a")]?QP.get("a"):"en"),B:get("B",L[QP.get("b")]?QP.get("b"):"ja")};const last={A:null,B:null};
 for(const side of["A","B"]){const sel=$("vt"+side+"Sel");sel.innerHTML=Object.entries(L).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");sel.onchange=()=>{stop();lang[side]=sel.value;put(side,sel.value);for(const k of["A","B"]){last[k]=null;$("vt"+k+"Spk").disabled=true}paint(true)}}
 function paint(reset){for(const side of["A","B"]){const l=L[lang[side]];$("vt"+side+"Sel").value=lang[side];$("vt"+side+"L").textContent=l[3];$("vt"+side+"S").textContent=l[4]+" · "+l[0];const o=$("vt"+side+"Out");o.dir=lang[side]==="he"||lang[side]==="ar"?"rtl":"ltr";$("vt"+side+"Echo").dir=o.dir;if(reset||!o.dataset.used){o.textContent=l[8];$("vt"+side+"Echo").textContent="";o.dataset.used="";lastSrc[side]="";const ed=$("vt"+side+"Edit");if(ed)ed.classList.remove("has");$("vt"+side+"Echo").parentNode.classList.remove("editing")}}}
 async function tr(text,sl,tl){try{const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl="+sl+"&tl="+tl+"&dt=t&q="+encodeURIComponent(text));if(r.ok){const d=await r.json();const t=(d[0]||[]).map(x=>x[0]).join("");if(t)return t}}catch(e){}
