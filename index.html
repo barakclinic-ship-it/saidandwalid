@@ -59,10 +59,12 @@ body{overflow:hidden;overscroll-behavior:none}
 .vtpop input{flex:1;min-width:0;font:inherit;font-size:20px;padding:10px 12px;border:1px solid #cfd8e6;border-radius:10px}
 .vtpop button{border:0;border-radius:10px;padding:0 14px;font-size:18px;cursor:pointer}.vtpop .ok{background:#2f5f9e;color:#fff}.vtpop .x{background:#eee;color:#333}
 .vtspk.ping{animation:spkping .6s ease}@keyframes spkping{0%{box-shadow:0 0 0 0 rgba(255,255,255,.9)}100%{box-shadow:0 0 0 18px rgba(255,255,255,0)}}
+#vtInstall.nudge{animation:nudge 1.1s ease both}
+@keyframes nudge{0%{transform:translate(-50%,-50%)}12%{transform:translate(-50%,-50%) scale(1.35) rotate(-12deg);background:#2f5f9e;color:#fff;border-color:#2f5f9e}24%{transform:translate(-50%,-50%) scale(1.35) rotate(12deg)}36%{transform:translate(-50%,-50%) scale(1.35) rotate(-10deg)}48%{transform:translate(-50%,-65%) scale(1.3) rotate(8deg)}60%{transform:translate(-50%,-50%) scale(1.3) rotate(0);background:#2f5f9e;color:#fff}80%{transform:translate(-50%,-50%) scale(1.1)}100%{transform:translate(-50%,-50%)}}
 </style>
 </head>
 <body>
-<div id="splash" class="splash"><img src="icon-512.png?v=17" alt=""><div class="ver">v17</div></div>
+<div id="splash" class="splash"><img src="icon-512.png?v=17" alt=""><div class="ver">v18</div></div>
 <div id="vt" class="vt">
   <div class="vtbar red flip"><button class="vtbtn" id="vtB"><span class="vtl" id="vtBL"></span><span class="vts" id="vtBS"></span></button><button class="vtglobe vtspk" id="vtBSpk" aria-label="replay" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button><label class="vtglobe"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><select class="vtsel" id="vtBSel" aria-label="language"></select></label></div>
   <div class="vtp flip"><canvas class="vtwave" id="vtBWave"></canvas><div class="vtmain" id="vtBOut"></div><div class="vtsm" id="vtBEcho"></div></div>
@@ -201,8 +203,10 @@ const toast=t=>{const e=$("vtToast");e.textContent=t;e.hidden=false;clearTimeout
 const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;if(!standalone())$("vtInstall").hidden=false});
 addEventListener("appinstalled",()=>{$("vtInstall").hidden=true;toast("הותקן ✓")});
-if(!standalone()&&/iphone|ipad/i.test(navigator.userAgent))$("vtInstall").hidden=false;
-$("vtInstall").onclick=async()=>{if(dp){dp.prompt();const r=await dp.userChoice;dp=null;if(r.outcome==="accepted")$("vtInstall").hidden=true}else toast("שיתוף ← הוספה למסך הבית")};
+if(!standalone()){$("vtInstall").hidden=false;
+ const nudge=()=>{const b=$("vtInstall");if(b.hidden)return;b.classList.remove("nudge");void b.offsetWidth;b.classList.add("nudge")};
+ setTimeout(nudge,1500);setTimeout(nudge,4500)}
+$("vtInstall").onclick=async()=>{if(dp){dp.prompt();const r=await dp.userChoice;dp=null;if(r.outcome==="accepted")$("vtInstall").hidden=true}else toast(/iphone|ipad/i.test(navigator.userAgent)?"שיתוף ← הוספה למסך הבית":"תפריט ⋮ ← הוספה למסך הבית / התקנת אפליקציה")};
 $("vtShare").onclick=async()=>{const d={title:"מתרגם קולי",text:"מתרגם קולי לשיחה פנים מול פנים",url:location.origin+location.pathname};
  try{if(navigator.share){await navigator.share(d);return}}catch(e){if(e.name==="AbortError")return}
  try{await navigator.clipboard.writeText(d.url);toast("הקישור הועתק")}catch(e){toast(d.url)}};
