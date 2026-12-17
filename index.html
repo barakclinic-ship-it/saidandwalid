@@ -117,7 +117,7 @@ body{overflow:hidden;overscroll-behavior:none}
 </style>
 </head>
 <body>
-<div id="splash" class="splash"><img src="icon-512.png?v=17" alt=""><div class="ver">v37</div></div>
+<div id="splash" class="splash"><img src="icon-512.png?v=17" alt=""><div class="ver">v38</div></div>
 <div id="vt" class="vt">
   <div class="vtbar red flip"><button class="vtbtn" id="vtB"><span class="vtl" id="vtBL"></span><span class="vts" id="vtBS"></span></button><button class="vtglobe vtspk" id="vtBSpk" aria-label="replay" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button><label class="vtglobe"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><select class="vtsel" id="vtBSel" aria-label="language"></select></label></div>
   <div class="vtp flip"><canvas class="vtwave" id="vtBWave"></canvas><div class="vtmain" id="vtBOut"></div><div class="vtsm" id="vtBEcho"></div></div>
@@ -127,6 +127,7 @@ body{overflow:hidden;overscroll-behavior:none}
 </div>
 <div id="vtPop" class="vtpop" hidden><form id="vtPopF"><input id="vtPopIn" type="text" autocomplete="off" enterkeyhint="done"><button class="ok" type="submit">✓</button><button class="x" id="vtPopX" type="button">✕</button></form></div>
 <script>
+function tst(t){const e=document.getElementById("vtToast");if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,2600)}
 var LOG=[];try{LOG=JSON.parse(localStorage.getItem("targem:log")||"[]")}catch(e){LOG=[]}
 function logSave(){try{localStorage.setItem("targem:log",JSON.stringify(LOG.slice(-2000)))}catch(e){}const b=document.getElementById("vtSave");if(b)b.hidden=!LOG.length}
 function logAdd(f,t,src,trx,replace){const e={d:new Date().toISOString(),f,t,s:src,r:trx};
@@ -208,7 +209,8 @@ function lecDoc(){const nm=c=>(L[c]&&L[c][0])||c;const d0=LOG.length?new Date(LO
  const rows=LOG.map(x=>{const d=new Date(x.d);return `<tr><td class="tm">${d.toTimeString().slice(0,5)}</td><td class="ln">${esc(nm(x.f))} → ${esc(nm(x.t))}</td><td><div class="r" dir="auto">${esc(x.r)}</div><div class="s" dir="auto">${esc(x.s)}</div></td></tr>`}).join("");
  return `<!doctype html><html><head><meta charset="utf-8"><title>easyTalk</title><style>body{font-family:Arial,sans-serif;margin:28px;color:#111;background:#fff}h1{font-size:22px;margin:0 0 4px}p.m{color:#777;margin:0 0 18px;font-size:13px}table{border-collapse:collapse;width:100%}td{border-bottom:1px solid #e3e3e3;padding:8px;vertical-align:top;font-size:15px}td.tm{color:#999;white-space:nowrap;width:46px;font-size:12px}td.ln{color:#999;white-space:nowrap;width:120px;font-size:12px}.r{font-weight:600}.s{color:#777;font-size:13px;margin-top:3px}</style></head><body><h1>easyTalk</h1><p class="m">${d0.toLocaleDateString()} · ${LOG.length}</p><table>${rows}</table></body></html>`}
 const loadJs=u=>new Promise((ok,no)=>{if(document.querySelector('script[src="'+u+'"]'))return ok();const x=document.createElement("script");x.src=u;x.onload=ok;x.onerror=no;document.head.appendChild(x)});
-let pdfFile=null;
+let pdfFile=null,pdfP=null,pdfN=-1;
+function prepPdf(){if(pdfP&&pdfN===LOG.length)return pdfP;pdfN=LOG.length;pdfP=makePdf().catch(e=>{pdfP=null;throw e});return pdfP}
 async function makePdf(){await loadJs("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");await loadJs("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
  const f=document.createElement("iframe");f.style.cssText="position:fixed;left:-10000px;top:0;width:800px;height:1200px;border:0";document.body.appendChild(f);
  await new Promise(r=>{f.onload=r;f.srcdoc=lecDoc()});await new Promise(r=>setTimeout(r,250));
@@ -217,7 +219,7 @@ async function makePdf(){await loadJs("https://cdnjs.cloudflare.com/ajax/libs/ht
  const sliceH=Math.floor(cv.width*ph/pw);for(let y=0,i=0;y<cv.height;y+=sliceH,i++){const c=document.createElement("canvas");c.width=cv.width;c.height=Math.min(sliceH,cv.height-y);c.getContext("2d").drawImage(cv,0,y,cv.width,c.height,0,0,cv.width,c.height);if(i)pdf.addPage();pdf.addImage(c.toDataURL("image/jpeg",0.9),"JPEG",0,0,pw,c.height*pw/cv.width)}
  return new File([pdf.output("blob")],"easyTalk-"+new Date().toISOString().slice(0,16).replace(/[:T]/g,"-")+".pdf",{type:"application/pdf"})}
 function logText(){return "easyTalk\n\n"+LOG.map(x=>new Date(x.d).toTimeString().slice(0,5)+"  "+x.r+"\n        ("+x.s+")").join("\n")}
-async function shareFile(file){try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"easyTalk"});return true}}catch(e){if(e&&e.name==="AbortError")return true}
+async function shareFile(file){try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"easyTalk"});return true}}catch(e){if(e&&e.name==="AbortError")return true}tst("הקובץ ירד, אפשר לשתף מההורדות");
  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);return false}
 let saveSide="A";
 function showSave(side){saveSide=side;logSave();return;const other=side==="A"?"B":"A";const pan=$("vt"+other+"Out").parentNode;let sv=pan.querySelector(".vtsave");if(!sv){sv=document.createElement("div");sv.className="vtsave";sv.innerHTML='<button type="button" data-f="w">💾 Word</button><button type="button" data-f="p">📄 PDF</button>';pan.appendChild(sv);sv.onclick=e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();(b.dataset.f==="w"?saveWord:savePdf)(sv.dataset.side)}}sv.dataset.side=side;sv.hidden=!lecLog[side].length}
@@ -225,11 +227,11 @@ function layoutMid(){const mid=document.querySelector(".vtmid");if(!mid)return;m
  const w=b=>b.id==="vtInstall"?52:40,gap=10;const tot=order.reduce((a,b)=>a+w(b),0)+gap*(order.length-1);let x=-tot/2;
  for(const b of order){b.style.setProperty("--x",(x+w(b)/2)+"px");x+=w(b)+gap}const sv=$("vtSave"),m=$("vtSaveMenu");if(sv&&m)m.style.setProperty("--x",sv.style.getPropertyValue("--x")||"0px")}
 new MutationObserver(layoutMid).observe(document.querySelector(".vtmid"),{subtree:true,attributes:true,attributeFilter:["hidden"]});setTimeout(()=>{logSave();layoutMid()},0);
-document.addEventListener("click",e=>{const m=$("vtSaveMenu");if(e.target.closest&&e.target.closest("#vtSave")){m.hidden=!m.hidden;if(!m.hidden){const p=m.querySelector("button");p.dataset.f="p";p.textContent="PDF";p.disabled=false;pdfFile=null;const c=m.querySelector("[data-sure]");if(c){delete c.dataset.sure;c.textContent="ניקוי"}}return}const bt=e.target.closest&&e.target.closest("#vtSaveMenu button");if(bt){const f=bt.dataset.f;
+document.addEventListener("click",e=>{const m=$("vtSaveMenu");if(e.target.closest&&e.target.closest("#vtSave")){m.hidden=!m.hidden;if(!m.hidden){const p=m.querySelector("button");p.dataset.f="p";p.textContent="PDF";p.disabled=false;prepPdf().catch(()=>{});const c=m.querySelector("[data-sure]");if(c){delete c.dataset.sure;c.textContent="ניקוי"}}return}const bt=e.target.closest&&e.target.closest("#vtSaveMenu button");if(bt){const f=bt.dataset.f;
   if(f==="send"){m.hidden=true;if(pdfFile)shareFile(pdfFile);return}
-  if(f==="t"){m.hidden=true;const txt=logText();if(navigator.share)navigator.share({title:"easyTalk",text:txt}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast("הועתק"));return}
+  if(f==="t"){m.hidden=true;const txt=logText();if(navigator.share)navigator.share({title:"easyTalk",text:txt}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>tst("הועתק"));return}
   if(f==="c"){if(bt.dataset.sure){LOG=[];logSave();m.hidden=true;delete bt.dataset.sure;bt.textContent="ניקוי"}else{bt.dataset.sure="1";bt.textContent="למחוק הכל?"}return}
-  if(f==="p"){bt.textContent="…";bt.disabled=true;makePdf().then(file=>{pdfFile=file;bt.textContent="📤 שלח PDF";bt.dataset.f="send";bt.disabled=false}).catch(()=>{bt.textContent="PDF ✕";bt.disabled=false});return}
+  if(f==="p"){bt.textContent="PDF …";bt.disabled=true;prepPdf().then(file=>{m.hidden=true;bt.textContent="PDF";bt.disabled=false;shareFile(file)}).catch(()=>{bt.textContent="PDF ✕";bt.disabled=false});return}
   return}if(!m.hidden&&!e.target.closest("#vtSaveMenu"))m.hidden=true});
 function lecAppend(side,seg){seg=(seg||"").trim();if(!seg)return;const other=side==="A"?"B":"A",me=L[lang[side]],to=L[lang[other]],out=$("vt"+other+"Out");
  lecQ[side]=lecQ[side].then(async()=>{const res=await tr(seg,me[2],to[2]);if(!res)return;lecLog[side].push({d:new Date(),src:seg,tr:res});logAdd(lang[side],lang[side==="A"?"B":"A"],seg,res);out.parentNode.dataset.lec="1";out.textContent=(out.dataset.lecTxt?out.dataset.lecTxt+" ":"")+res;out.dataset.lecTxt=out.textContent;out.dataset.used="1";last[other]=[res,to[1]];$("vt"+other+"Spk").disabled=false;const p=out.parentNode;p.scrollTop=p.scrollHeight})}
