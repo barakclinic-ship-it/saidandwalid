@@ -147,11 +147,23 @@ html.rec .vtp{touch-action:none}
 .vtsug button{border:1px solid #cfd6e2;background:#f6f8fb;color:#222;border-radius:99px;padding:6px 12px;font:inherit;font-size:16px;cursor:pointer}
 .vtsug button.del{color:#b3343a;border-color:#e3c3c5;background:#fff;display:flex;align-items:center;padding:6px 10px}
 html.dark .vtsug button{background:#2a2a2a;color:#eee;border-color:#444}html.dark .vtsug button.del{background:#1f1f1f;color:#e57b80;border-color:#5a3a3c}
+.vtedit{display:none!important}
+.vtsm{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.vtp{padding-bottom:60px}
+.vtwd.sel{background:#dce6f3;border-radius:6px;box-shadow:0 0 0 3px #dce6f3}
+.vtdd{position:absolute;z-index:6;transform:translateX(-50%);min-width:150px;max-width:86vw;background:#fff;border:1px solid #d6dbe3;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.2);padding:6px;display:flex;flex-direction:column;gap:2px;font-size:17px;font-weight:400;line-height:1.3;text-align:start;color:#222}
+.vtdd .sg{display:flex;flex-direction:column;gap:2px}.vtdd .sg:not(:empty){border-bottom:1px solid #e6e9ee;padding-bottom:4px;margin-bottom:2px}
+.vtdd button{border:0;background:none;padding:9px 12px;border-radius:8px;font:inherit;color:inherit;text-align:start;cursor:pointer;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.vtdd button:active{background:#eef2f7}.vtdd .del{color:#b3343a}.vtdd .ty{color:#2f5f9e}
+html.dark .vtdd{background:#232323;border-color:#444;color:#eee}html.dark .vtdd .sg:not(:empty){border-color:#3a3a3a}html.dark .vtdd button:active{background:#333}
+html.dark .vtdd .del{color:#e57b80}html.dark .vtdd .ty{color:#8fb3e6}
+html.dark .vtwd.sel{background:#2f4a6e;box-shadow:0 0 0 3px #2f4a6e}
+html.dark .vtw{background:#26303d;border-bottom-color:#4b6a95;color:#eee}
 </style>
 <script>try{(function(){var F={"nl":"#92383f","pl":"#9b3146","uk":"#235994","id":"#a52727","ms":"#1e1d7c","tl":"#204388","sv":"#206187","cs":"#284b71","hu":"#4f6854","ro":"#1d3d7c","fa":"#3b874d","nb":"#992d43","da":"#9c3042","fi":"#1d467c","bn":"#1d7c63","am":"#22773d","he":"#234695","ja":"#982440","en":"#1e3b7b","ko":"#1e4a82","zh":"#9c3034","th":"#423f5a","vi":"#963a36","ar":"#1d7c4c","ru":"#204386","es":"#8e3135","fr":"#1d487c","de":"#a52727","it":"#1d7c4b","pt":"#21784d","el":"#2c5e90","tr":"#a02c33","hi":"#2a7722","ka":"#9d2f3e"},g=function(k,d){try{return localStorage.getItem("targem:vt-"+k)||d}catch(e){return d}};var a=F[g("A","en")]||"#2f5f9e",b=F[g("B","ja")]||"#b3343a";document.write("<style>.vtbar.blue{background:"+a+"}.vtbar.red{background:"+b+"}<\/style>");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",b)})()}catch(e){}</script>
 </head>
 <body>
-<div id="splash" class="splash"><img src="icon-512.png?v=17" alt=""><div class="ver">v51</div></div>
+<div id="splash" class="splash"><img src="icon-512.png?v=17" alt=""><div class="ver">v52</div></div>
 <div id="vt" class="vt">
   <div class="vtbar red flip"><button class="vtbtn" id="vtB"><span class="vtl" id="vtBL"></span><span class="vts" id="vtBS"></span></button><button class="vtglobe vtspk" id="vtBSpk" aria-label="replay" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button><label class="vtglobe"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><select class="vtsel" id="vtBSel" aria-label="language"></select></label></div>
   <div class="vtp flip"><canvas class="vtwave" id="vtBWave"></canvas><div class="vtmain" id="vtBOut"></div><div class="vtsm" id="vtBEcho"></div></div>
@@ -363,7 +375,7 @@ function listen(side,ptt,prefix){prefix=prefix||"";
  const other=side==="A"?"B":"A",me=L[lang[side]],to=L[lang[other]];
  if(!SR){$("vtAOut").textContent="הדפדפן לא תומך בזיהוי דיבור. לפתוח בכרום.";return}
  if(busy===side&&!ptt){try{rec.stop()}catch(e){}return}stop();busy=side;exitEdit(side);
- document.documentElement.classList.add("rec");const r=rec=new SR();r.lang=me[1];r.interimResults=true;r.continuous=!!locked[side];r.maxAlternatives=locked[side]?1:5;if(!prefix)ALTS[side]=[];
+ document.documentElement.classList.add("rec");closeDD();const r=rec=new SR();r.lang=me[1];r.interimResults=true;r.continuous=!!locked[side];r.maxAlternatives=locked[side]?1:5;if(!prefix)ALTS[side]=[];
  r._lock=!!locked[side];r._done=0;
  r.onstart=()=>{if(ptt&&!held[side]&&!locked[side]){try{r.stop()}catch(e){}}};
  const bar=$("vt"+side).parentNode;bar.classList.add("on");
@@ -395,17 +407,38 @@ function showUndo(side){const u=$("vt"+side+"Undo");u.hidden=false;clearTimeout(
 let editSide=null,editIdx=-1,segs=[];
 function lev(a,b){a=a.toLowerCase();b=b.toLowerCase();const m=a.length,n=b.length;if(!m||!n)return Math.max(m,n);let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
 function sim(a,b){return 1-lev(a,b)/Math.max(a.length,b.length,1)}
-function sugShow(side,i,list){const box=$("vtSug");if(editIdx!==i||editSide!==side||$("vtPop").hidden)return;const w=segs[i].s.trim().toLowerCase();
- const have=new Set([...box.querySelectorAll("button[data-w]")].map(b=>b.dataset.w.toLowerCase()));have.add(w);
- for(const x of list){const v=(x||"").trim();if(!v||have.has(v.toLowerCase())||box.querySelectorAll("button[data-w]").length>=7)continue;have.add(v.toLowerCase());
-  const b=document.createElement("button");b.type="button";b.dataset.w=v;b.textContent=v;b.onclick=()=>{$("vtPopIn").value=v;$("vtPopF").requestSubmit()};box.appendChild(b)}}
-function suggest(side,i){const box=$("vtSug");box.innerHTML="";box.hidden=false;box.dir=/^(he|ar|fa)$/.test(lang[side])?"rtl":"ltr";
- const del=document.createElement("button");del.type="button";del.className="del";del.setAttribute("aria-label","מחיקה");del.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5h17M9 6.5V4.2h6v2.3M5.8 6.5l1.1 13.3h10.2l1.1-13.3"/></svg>';del.onclick=()=>{$("vtPopIn").value="";$("vtPopF").requestSubmit()};box.appendChild(del);
- const w=segs[i].s.trim(),k=lang[side],main=new Set(segs.filter(g=>g.w).map(g=>g.s.toLowerCase()));
+function sugAdd(box,side,i,list,pick){if(!box.isConnected||box.hidden||editIdx!==i||editSide!==side)return;const w=segs[i].s.trim().toLowerCase();
+ const have=new Set([...box.querySelectorAll("[data-w]")].map(b=>b.dataset.w.toLowerCase()));have.add(w);
+ for(const x of list){const v=(x||"").trim();if(!v||have.has(v.toLowerCase())||box.querySelectorAll("[data-w]").length>=7)continue;have.add(v.toLowerCase());
+  const b=document.createElement("button");b.type="button";b.dataset.w=v;b.textContent=v;b.onclick=ev=>{ev.stopPropagation();pick(v)};box.appendChild(b)}}
+function sugFill(box,side,i,pick){const w=segs[i].s.trim(),k=lang[side],main=new Set(segs.filter(g=>g.w).map(g=>g.s.toLowerCase()));
  const cand=[];for(const a of ALTS[side]||[])for(const g of segment(a,L[k][1]))if(g.w&&!main.has(g.s.toLowerCase()))cand.push(g.s);
- sugShow(side,i,[...new Set(cand)].map(c=>[c,sim(c,w)]).filter(x=>x[1]>=.25).sort((a,b)=>b[1]-a[1]).map(x=>x[0]));
- fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl="+L[k][2]+"&tl=en&dt=qca&q="+encodeURIComponent(w)).then(r=>r.json()).then(d=>{const c=d&&d[7]&&d[7][1];if(c)sugShow(side,i,[c])}).catch(()=>{});
- if(k==="en"&&/^[a-z']+$/i.test(w))Promise.all(["sl","sp"].map(q=>fetch("https://api.datamuse.com/words?max=6&"+q+"="+encodeURIComponent(q==="sp"?w.replace(/[aeiou]/gi,"?"):w)).then(r=>r.json()).catch(()=>[]))).then(([a,b])=>{const up=/^[A-Z]/.test(w);sugShow(side,i,[...a,...b].filter(x=>x.word&&!x.word.includes(" ")).map(x=>up?x.word[0].toUpperCase()+x.word.slice(1):x.word).filter(x=>sim(x,w)>=.3).slice(0,8))}).catch(()=>{})}
+ sugAdd(box,side,i,[...new Set(cand)].map(c=>[c,sim(c,w)]).filter(x=>x[1]>=.25).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),pick);
+ fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl="+L[k][2]+"&tl=en&dt=qca&q="+encodeURIComponent(w)).then(r=>r.json()).then(d=>{const c=d&&d[7]&&d[7][1];if(c)sugAdd(box,side,i,[c.replace(/<[^>]+>/g,"")],pick)}).catch(()=>{});
+ if(k==="en"&&/^[a-z']+$/i.test(w))Promise.all(["sl","sp"].map(q=>fetch("https://api.datamuse.com/words?max=6&"+q+"="+encodeURIComponent(q==="sp"?w.replace(/[aeiou]/gi,"?"):w)).then(r=>r.json()).catch(()=>[]))).then(([a,b])=>{const up=/^[A-Z]/.test(w);sugAdd(box,side,i,[...a,...b].filter(x=>x.word&&!x.word.includes(" ")).map(x=>up?x.word[0].toUpperCase()+x.word.slice(1):x.word).filter(x=>sim(x,w)>=.3).slice(0,8),pick)}).catch(()=>{})}
+function suggest(side,i){const box=$("vtSug");box.innerHTML="";box.hidden=false;box.dir=/^(he|ar|fa)$/.test(lang[side])?"rtl":"ltr";
+ const del=document.createElement("button");del.type="button";del.className="del";del.innerHTML=TRASH;del.onclick=()=>{$("vtPopIn").value="";$("vtPopF").requestSubmit()};box.appendChild(del);
+ sugFill(box,side,i,v=>{$("vtPopIn").value=v;$("vtPopF").requestSubmit()})}
+const TRASH='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5h17M9 6.5V4.2h6v2.3M5.8 6.5l1.1 13.3h10.2l1.1-13.3"/></svg>';
+const KBD='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 9.5h.01M9.5 9.5h.01M13 9.5h.01M16.5 9.5h.01M7.5 14.5h9"/></svg>';
+function closeDD(){const d=document.querySelector(".vtdd");if(!d)return;const k=d.dataset.side;d.remove();const e=$("vt"+k+"Echo");if(e&&lastSrc[k]&&!e.parentNode.classList.contains("editing"))e.textContent=lastSrc[k]}
+function applyWord(k,i,v){closeDD();segs[i].s=v;const t=segs.map(x=>x.s).join("").replace(/\s{2,}/g," ").replace(/\s+([.,?!:;])/g,"$1").trim();if(t)doTr(k,t,true)}
+function wordAt(e,x,y){let node=null,off=0;try{if(document.caretPositionFromPoint){const c=document.caretPositionFromPoint(x,y);if(c){node=c.offsetNode;off=c.offset}}else if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);if(r){node=r.startContainer;off=r.startOffset}}}catch(_){}
+ if(!node||!e.contains(node))return -1;let g=0;const tw=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode())){if(n===node){g+=off;break}g+=n.length}
+ let p=0;for(let i=0;i<segs.length;i++){const l=segs[i].s.length;if(g<p+l||i===segs.length-1){if(segs[i].w)return i;if(g===p&&i>0&&segs[i-1].w)return i-1;for(let d=1;d<4;d++){if(segs[i+d]&&segs[i+d].w)return i+d;if(segs[i-d]&&segs[i-d].w)return i-d}return -1}p+=l}return -1}
+function openDD(k,ev){const e=$("vt"+k+"Echo"),t=lastSrc[k];if(!t)return;
+ if(document.querySelector(".vtdd")){closeDD();return}if(e.textContent!==t)return;
+ segs=segment(t,L[lang[k]][1]);const i=wordAt(e,ev.clientX,ev.clientY);if(i<0)return;editSide=k;editIdx=i;typeSide=null;
+ e.textContent="";let sel=null;segs.forEach((g,j)=>{if(g.w){const sp=document.createElement("span");sp.className="vtwd"+(j===i?" sel":"");sp.textContent=g.s;e.appendChild(sp);if(j===i)sel=sp}else e.appendChild(document.createTextNode(g.s))});
+ const dd=document.createElement("div");dd.className="vtdd";dd.dataset.side=k;dd.dir=/^(he|ar|fa)$/.test(lang[k])?"rtl":"ltr";
+ const sg=document.createElement("div");sg.className="sg";dd.appendChild(sg);
+ const del=document.createElement("button");del.type="button";del.className="del";del.innerHTML=TRASH+"<s></s>";del.querySelector("s").textContent=segs[i].s;del.onclick=ev=>{ev.stopPropagation();applyWord(k,i,"")};dd.appendChild(del);
+ const ty=document.createElement("button");ty.type="button";ty.className="ty";ty.innerHTML=KBD+"<span>…</span>";ty.onclick=ev=>{ev.stopPropagation();const d=document.querySelector(".vtdd");if(d)d.remove();openPop(k,i)};dd.appendChild(ty);
+ e.appendChild(dd);const cx=sel.offsetLeft+sel.offsetWidth/2,half=dd.offsetWidth/2;dd.style.top=(sel.offsetTop+sel.offsetHeight+6)+"px";dd.style.left=Math.max(half-e.offsetLeft+4,Math.min(e.clientWidth+e.offsetLeft-half-4,cx))+"px";
+ sugFill(sg,k,i,v=>applyWord(k,i,v));
+ setTimeout(()=>{const p=e.parentNode,r=dd.getBoundingClientRect(),pr=p.getBoundingClientRect();if(r.bottom>pr.bottom||r.top<pr.top)dd.scrollIntoView({block:"nearest"})},50)}
+document.addEventListener("click",ev=>{if(!ev.target.closest(".vtdd")&&!ev.target.closest(".vtsm"))closeDD()},true);
+for(const k of["A","B"])$("vt"+k+"Echo").addEventListener("click",ev=>{if(ev.target.closest(".vtdd"))return;if(busy||held.A||held.B||locked.A||locked.B)return;if(ev.currentTarget.parentNode.classList.contains("editing"))return;openDD(k,ev)});
 function segment(t,lg){try{if(window.Intl&&Intl.Segmenter){return[...new Intl.Segmenter(lg,{granularity:"word"}).segment(t)].map(x=>({s:x.segment,w:x.isWordLike}))}}catch(e){}
  return t.split(/(\s+)/).filter(x=>x!=="").map(x=>({s:x,w:!/^\s+$/.test(x)}))}
 function exitEdit(side){const e=$("vt"+side+"Echo");if(!e)return;const p=e.parentNode;if(p.classList.contains("editing")){p.classList.remove("editing");e.textContent=lastSrc[side]||""}}
