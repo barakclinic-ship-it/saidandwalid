@@ -30,7 +30,7 @@ body{overflow:hidden;overscroll-behavior:none}
 .vtmid button{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:1px solid #222;background:#fff;color:#222;font-size:13px;line-height:1;padding:0;z-index:1}
 
 .vtmid button.vtside{width:26px;height:26px;display:flex;align-items:center;justify-content:center}
-#vtShare{left:calc(50% + 44px)}#vtInstall{left:calc(50% - 44px)}.vtside[hidden]{display:none}
+.vtside[hidden]{display:none}
 .vttoast{position:fixed;left:50%;top:50%;transform:translate(-50%,24px);background:#222;color:#fff;padding:10px 14px;border-radius:10px;font-size:.9em;max-width:80vw;text-align:center;z-index:10001}
 .splash{position:fixed;inset:0;z-index:20000;background:#fff;display:flex;align-items:center;justify-content:center;transition:opacity .45s}.splash img{width:min(92vw,92vh);height:auto}.ver{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#bbb;font-size:12px}.splash.out{opacity:0;pointer-events:none}
 .vtbtn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}.vtbtn.hold{transform:scale(.97)}
@@ -65,8 +65,8 @@ body{overflow:hidden;overscroll-behavior:none}
 .vtbar.on{filter:brightness(1.08)!important;box-shadow:0 0 0 2px rgba(255,255,255,.45) inset,0 0 16px 2px rgba(255,255,255,.25)!important;animation:vtglow2 1.4s ease-in-out infinite!important}
 @keyframes vtglow2{50%{box-shadow:0 0 0 3px rgba(255,255,255,.6) inset,0 0 22px 4px rgba(255,255,255,.35)}}
 .vtdot{box-shadow:0 0 10px 2px rgba(255,255,255,.45)!important}
-#vtInstall{left:50%!important}#vtClose{left:calc(50% - 50px)!important}#vtShare{left:calc(50% + 50px)!important}
-.vtmid:has(#vtInstall[hidden]) #vtClose{left:50%!important}
+
+
 .vtmid button{width:38px!important;height:38px!important;font-size:16px!important}
 .vtmid button.vtside{width:36px!important;height:36px!important}
 .vtmid button svg{width:19px!important;height:19px!important}
@@ -77,10 +77,10 @@ body{overflow:hidden;overscroll-behavior:none}
 #vtInstall svg{width:22px!important;height:22px!important}
 #vtInstall:not([hidden])::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #2f5f9e;animation:instpulse 1.8s ease-out infinite;pointer-events:none}
 @keyframes instpulse{0%{transform:scale(.9);opacity:.8}100%{transform:scale(1.5);opacity:0}}
-#vtClose{left:calc(50% - 56px)!important}#vtShare{left:calc(50% + 56px)!important}
-.vtmid:has(#vtInstall[hidden]) #vtClose{left:50%!important}.vtmid:has(#vtInstall[hidden]) #vtShare{left:calc(50% + 50px)!important}
+
+
 .vtmid button[hidden]{display:none!important}
-.vtmid:has(#vtInstall[hidden]) #vtClose{left:calc(50% - 25px)!important}.vtmid:has(#vtInstall[hidden]) #vtShare{left:calc(50% + 25px)!important}
+
 .vtxtra{margin-top:10px;display:grid;gap:4px;font-size:.72em;line-height:1.35;color:#6b6f75;max-width:92%;margin-inline:auto}
 .vtxtra[hidden]{display:none}.vtxtra .rom{direction:ltr;color:#2f5f9e;font-weight:600}.vtxtra .back{color:#777}
 .vtp.live .vtxtra{display:none}
@@ -95,8 +95,8 @@ body{overflow:hidden;overscroll-behavior:none}
 /* middle icons equal */
 .vtmid button svg{width:18px!important;height:18px!important}
 #vtInstall svg{width:20px!important;height:20px!important}
-#vtInstall{left:50%!important}#vtShare{left:calc(50% + 56px)!important}#vtClose{left:calc(50% - 56px)!important}#vtFlip{left:calc(50% - 106px)!important}
-.vtmid:has(#vtInstall[hidden]) #vtFlip{left:calc(50% - 50px)!important}.vtmid:has(#vtInstall[hidden]) #vtClose{left:50%!important}.vtmid:has(#vtInstall[hidden]) #vtShare{left:calc(50% + 50px)!important}
+
+
 .vtmid button.vtside{display:flex;align-items:center;justify-content:center}
 .vtsave{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);direction:ltr;display:flex;gap:8px;z-index:3}
 .vtsave[hidden]{display:none}.vtsave button{border:1px solid #cfd6e2;background:#fff;color:#2f5f9e;border-radius:99px;padding:6px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.08)}
@@ -108,18 +108,20 @@ body{overflow:hidden;overscroll-behavior:none}
 .vtlk .ar{display:block;animation:lkup 1s ease-in-out infinite}@keyframes lkup{50%{transform:translateY(-4px)}}
 .vtlkbadge{display:none;align-items:center;gap:6px;opacity:.9}.vtbar.locked .vtlkbadge{display:flex!important}
 .vtsave{display:none!important}.vtp[data-lec]{padding-bottom:0!important}
-#vtSave{left:calc(50% + 106px)!important}.vtmid:has(#vtInstall[hidden]) #vtSave{left:calc(50% + 100px)!important}
+
 .vtsavemenu{position:absolute;left:50%;top:calc(50% + 30px);transform:translateX(calc(-50% + 106px));display:flex;gap:6px;z-index:10;direction:ltr}
 .vtsavemenu[hidden]{display:none}
 .vtsavemenu button{border:1px solid #222;background:#fff;color:#222;border-radius:99px;padding:5px 14px;font:inherit;font-size:14px;cursor:pointer}
+.vtmid.auto button{left:calc(50% + var(--x,0px))!important}
+.vtsavemenu{transform:translateX(calc(-50% + var(--x,0px)))!important}
 </style>
 </head>
 <body>
-<div id="splash" class="splash"><img src="icon-512.png?v=17" alt=""><div class="ver">v35</div></div>
+<div id="splash" class="splash"><img src="icon-512.png?v=17" alt=""><div class="ver">v36</div></div>
 <div id="vt" class="vt">
   <div class="vtbar red flip"><button class="vtbtn" id="vtB"><span class="vtl" id="vtBL"></span><span class="vts" id="vtBS"></span></button><button class="vtglobe vtspk" id="vtBSpk" aria-label="replay" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button><label class="vtglobe"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><select class="vtsel" id="vtBSel" aria-label="language"></select></label></div>
   <div class="vtp flip"><canvas class="vtwave" id="vtBWave"></canvas><div class="vtmain" id="vtBOut"></div><div class="vtsm" id="vtBEcho"></div></div>
-  <div class="vtmid"><button id="vtShare" class="vtside" aria-label="שיתוף"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.9l7.6-4.3M8.2 13.1l7.6 4.3"/></svg></button><button id="vtClose" class="vtside" aria-label="רענון"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg></button><button id="vtSave" class="vtside" aria-label="שמירה" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5M12 11.5v6M9.5 15l2.5 2.5 2.5-2.5"/></svg></button><button id="vtFlip" class="vtside" aria-label="היפוך"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M4.5 7.5 8 4l3.5 3.5"/><path d="M16 20V4M12.5 16.5 16 20l3.5-3.5"/></svg></button><button id="vtInstall" class="vtside" aria-label="התקנה" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg></button></div><div id="vtToast" class="vttoast" hidden></div><div id="vtSaveMenu" class="vtsavemenu" hidden><button type="button" data-f="w">Word</button><button type="button" data-f="p">PDF</button></div>
+  <div class="vtmid"><button id="vtShare" class="vtside" aria-label="שיתוף"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.9l7.6-4.3M8.2 13.1l7.6 4.3"/></svg></button><button id="vtClose" class="vtside" aria-label="רענון"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg></button><button id="vtSave" class="vtside" aria-label="שמירה" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5M12 11.5v6M9.5 15l2.5 2.5 2.5-2.5"/></svg></button><button id="vtFlip" class="vtside" aria-label="היפוך"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M4.5 7.5 8 4l3.5 3.5"/><path d="M16 20V4M12.5 16.5 16 20l3.5-3.5"/></svg></button><button id="vtInstall" class="vtside" aria-label="התקנה" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg></button></div><div id="vtToast" class="vttoast" hidden></div><div id="vtSaveMenu" class="vtsavemenu" hidden><button type="button" data-f="s">שיתוף</button><button type="button" data-f="w">Word</button><button type="button" data-f="p">PDF</button></div>
   <div class="vtp"><canvas class="vtwave" id="vtAWave"></canvas><div class="vtmain" id="vtAOut"></div><div class="vtsm" id="vtAEcho"></div></div>
   <div class="vtbar blue"><button class="vtbtn" id="vtA"><span class="vtl" id="vtAL"></span><span class="vts" id="vtAS"></span></button><button class="vtglobe vtspk" id="vtASpk" aria-label="replay" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button><label class="vtglobe"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><select class="vtsel" id="vtASel" aria-label="שפה"></select></label></div>
 </div>
@@ -202,11 +204,20 @@ function lecDoc(side){const other=side==="A"?"B":"A",me=L[lang[side]],to=L[lang[
  const rtl=c=>/^(he|iw|ar|fa)$/.test(c)?' dir="rtl"':' dir="ltr"';
  const rows=log.map(x=>`<tr><td class="tm">${x.d.toTimeString().slice(0,5)}</td><td${rtl(to[2])}>${esc(x.tr)}</td><td${rtl(me[2])} class="src">${esc(x.src)}</td></tr>`).join("");
  return `<!doctype html><html><head><meta charset="utf-8"><title>easyTalk ${d.toLocaleDateString()}</title><style>body{font-family:Arial,sans-serif;margin:24px;color:#111}h1{font-size:20px;margin:0 0 4px}p{color:#666;margin:0 0 16px;font-size:12px}table{border-collapse:collapse;width:100%}td{border-bottom:1px solid #ddd;padding:6px 8px;vertical-align:top;font-size:13px}td.tm{color:#888;white-space:nowrap;width:44px}td.src{color:#666}th{text-align:start;font-size:12px;color:#888;padding:6px 8px;border-bottom:2px solid #333}</style></head><body><h1>easyTalk · ${d.toLocaleDateString()} ${d.toTimeString().slice(0,5)}</h1><p>${esc(me[0])} → ${esc(to[0])} · ${log.length}</p><table><tr><th></th><th>${esc(to[0])}</th><th>${esc(me[0])}</th></tr>${rows}</table></body></html>`}
+async function shareLec(side){const log=lecLog[side];const txt=log.map(x=>x.d.toTimeString().slice(0,5)+"  "+x.tr+"\n      ("+x.src+")").join("\n");
+ const name="easyTalk-"+new Date().toISOString().slice(0,16).replace(/[:T]/g,"-")+".doc";
+ try{const f=new File(["\ufeff",lecDoc(side)],name,{type:"application/msword"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"easyTalk"});return}}catch(e){if(e&&e.name==="AbortError")return}
+ try{if(navigator.share){await navigator.share({title:"easyTalk",text:txt});return}}catch(e){if(e&&e.name==="AbortError")return}
+ try{await navigator.clipboard.writeText(txt);toast("הועתק")}catch(e){}}
 function saveWord(side){const html=lecDoc(side);const blob=new Blob(["\ufeff",html],{type:"application/msword"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="easyTalk-"+new Date().toISOString().slice(0,16).replace(/[:T]/g,"-")+".doc";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 function savePdf(side){const f=document.createElement("iframe");f.style.cssText="position:fixed;width:0;height:0;border:0;opacity:0";document.body.appendChild(f);f.srcdoc=lecDoc(side);f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}setTimeout(()=>f.remove(),60000)}}
 let saveSide="A";
 function showSave(side){saveSide=side;const b=$("vtSave");b.hidden=!(lecLog.A.length||lecLog.B.length);return;const other=side==="A"?"B":"A";const pan=$("vt"+other+"Out").parentNode;let sv=pan.querySelector(".vtsave");if(!sv){sv=document.createElement("div");sv.className="vtsave";sv.innerHTML='<button type="button" data-f="w">💾 Word</button><button type="button" data-f="p">📄 PDF</button>';pan.appendChild(sv);sv.onclick=e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();(b.dataset.f==="w"?saveWord:savePdf)(sv.dataset.side)}}sv.dataset.side=side;sv.hidden=!lecLog[side].length}
-document.addEventListener("click",e=>{const m=$("vtSaveMenu");if(e.target.closest&&e.target.closest("#vtSave")){m.hidden=!m.hidden;return}const bt=e.target.closest&&e.target.closest("#vtSaveMenu button");if(bt){m.hidden=true;const sd=lecLog[saveSide].length?saveSide:(saveSide==="A"?"B":"A");(bt.dataset.f==="w"?saveWord:savePdf)(sd);return}if(!m.hidden&&!e.target.closest("#vtSaveMenu"))m.hidden=true});
+function layoutMid(){const mid=document.querySelector(".vtmid");if(!mid)return;mid.classList.add("auto");const order=["vtFlip","vtClose","vtInstall","vtShare","vtSave"].map(i=>$(i)).filter(b=>b&&!b.hidden);
+ const w=b=>b.id==="vtInstall"?52:40,gap=10;const tot=order.reduce((a,b)=>a+w(b),0)+gap*(order.length-1);let x=-tot/2;
+ for(const b of order){b.style.setProperty("--x",(x+w(b)/2)+"px");x+=w(b)+gap}const sv=$("vtSave"),m=$("vtSaveMenu");if(sv&&m)m.style.setProperty("--x",sv.style.getPropertyValue("--x")||"0px")}
+new MutationObserver(layoutMid).observe(document.querySelector(".vtmid"),{subtree:true,attributes:true,attributeFilter:["hidden"]});setTimeout(layoutMid,0);
+document.addEventListener("click",e=>{const m=$("vtSaveMenu");if(e.target.closest&&e.target.closest("#vtSave")){m.hidden=!m.hidden;return}const bt=e.target.closest&&e.target.closest("#vtSaveMenu button");if(bt){m.hidden=true;const sd=lecLog[saveSide].length?saveSide:(saveSide==="A"?"B":"A");({w:saveWord,p:savePdf,s:shareLec})[bt.dataset.f](sd);return}if(!m.hidden&&!e.target.closest("#vtSaveMenu"))m.hidden=true});
 function lecAppend(side,seg){seg=(seg||"").trim();if(!seg)return;const other=side==="A"?"B":"A",me=L[lang[side]],to=L[lang[other]],out=$("vt"+other+"Out");
  lecQ[side]=lecQ[side].then(async()=>{const res=await tr(seg,me[2],to[2]);if(!res)return;lecLog[side].push({d:new Date(),src:seg,tr:res});showSave(side);out.parentNode.dataset.lec="1";out.textContent=(out.dataset.lecTxt?out.dataset.lecTxt+" ":"")+res;out.dataset.lecTxt=out.textContent;out.dataset.used="1";last[other]=[res,to[1]];$("vt"+other+"Spk").disabled=false;const p=out.parentNode;p.scrollTop=p.scrollHeight})}
 function listen(side,ptt,prefix){prefix=prefix||"";
