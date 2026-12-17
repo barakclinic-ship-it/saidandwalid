@@ -142,11 +142,12 @@ html.dark .vtpop .x{background:#333;color:#ddd}
 html.dark .rgbtns button,html.dark .vtsavemenu button,html.dark .vtsave button{background:#1f1f1f;color:#eee;border-color:#777}
 html.dark .vtxtra,html.dark .vtxtra .back{color:#8f8f8f}
 html.dark .vttoast{background:#eee;color:#111}
+html.rec .vtp{touch-action:none}
 </style>
 <script>try{(function(){var F={"nl":"#92383f","pl":"#9b3146","uk":"#235994","id":"#a52727","ms":"#1e1d7c","tl":"#204388","sv":"#206187","cs":"#284b71","hu":"#4f6854","ro":"#1d3d7c","fa":"#3b874d","nb":"#992d43","da":"#9c3042","fi":"#1d467c","bn":"#1d7c63","am":"#22773d","he":"#234695","ja":"#982440","en":"#1e3b7b","ko":"#1e4a82","zh":"#9c3034","th":"#423f5a","vi":"#963a36","ar":"#1d7c4c","ru":"#204386","es":"#8e3135","fr":"#1d487c","de":"#a52727","it":"#1d7c4b","pt":"#21784d","el":"#2c5e90","tr":"#a02c33","hi":"#2a7722","ka":"#9d2f3e"},g=function(k,d){try{return localStorage.getItem("targem:vt-"+k)||d}catch(e){return d}};var a=F[g("A","en")]||"#2f5f9e",b=F[g("B","ja")]||"#b3343a";document.write("<style>.vtbar.blue{background:"+a+"}.vtbar.red{background:"+b+"}<\/style>");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",b)})()}catch(e){}</script>
 </head>
 <body>
-<div id="splash" class="splash"><img src="icon-512.png?v=17" alt=""><div class="ver">v49</div></div>
+<div id="splash" class="splash"><img src="icon-512.png?v=17" alt=""><div class="ver">v50</div></div>
 <div id="vt" class="vt">
   <div class="vtbar red flip"><button class="vtbtn" id="vtB"><span class="vtl" id="vtBL"></span><span class="vts" id="vtBS"></span></button><button class="vtglobe vtspk" id="vtBSpk" aria-label="replay" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button><label class="vtglobe"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><select class="vtsel" id="vtBSel" aria-label="language"></select></label></div>
   <div class="vtp flip"><canvas class="vtwave" id="vtBWave"></canvas><div class="vtmain" id="vtBOut"></div><div class="vtsm" id="vtBEcho"></div></div>
@@ -329,34 +330,46 @@ const PUNCT=false;function punct(t,k){t=(t||"").trim();if(!t||!PUNCT)return t;if
  const cjk=/^(ja|zh)$/.test(k);return (head?head+(cjk?"":" "):"")+seg+(q?m[1]:m[0])}
 function lecAppend(side,seg){seg=punct(seg,lang[side]);seg=(seg||"").trim();if(!seg)return;const other=side==="A"?"B":"A",me=L[lang[side]],to=L[lang[other]],out=$("vt"+other+"Out");
  lecQ[side]=lecQ[side].then(async()=>{const res=await tr(seg,me[2],to[2]);if(!res)return;lecLog[side].push({d:new Date(),src:seg,tr:res});logAdd(lang[side],lang[side==="A"?"B":"A"],seg,res);out.parentNode.dataset.lec="1";out.parentNode.classList.remove("mine");out.textContent=(out.dataset.lecTxt?out.dataset.lecTxt+" ":"")+res;out.dataset.lecTxt=out.textContent;out.dataset.used="1";last[other]=[res,to[1]];$("vt"+other+"Spk").disabled=false;const p=out.parentNode;p.scrollTop=p.scrollHeight})}
-const DOTM={ja:"。",zh:"。",hi:"।",bn:"।",am:"።",th:" "};
-function addDot(t,k){t=(t||"").trim();if(!t||/[.?!。？！؟।;።፧…]$/.test(t))return t;return t+(DOTM[k]||".")}
-{let tap=null,last=null;
- document.addEventListener("pointerdown",e=>{tap={t:Date.now(),x:e.clientX,y:e.clientY,id:e.pointerId}},true);
- document.addEventListener("pointerup",e=>{if(!tap||tap.id!==e.pointerId)return;const now=Date.now(),d=now-tap.t,x=e.clientX,y=e.clientY;tap=null;if(d>280)return;
-  const side=busy||(locked.A?"A":locked.B?"B":held.A?"A":held.B?"B":null);
-  if(!side||e.target.closest(".vtbar")){last=null;return}
-  if(last&&now-last.t<380&&Math.hypot(x-last.x,y-last.y)<70){last=null;
-   const ec=$("vt"+side+"Echo");if(!locked[side]&&ec)ec.textContent=addDot(ec.textContent,lang[side]);
-   if(navigator.vibrate)navigator.vibrate(12);tst(DOTM[lang[side]]||".");setTimeout(()=>{const z=$("vtToast");if(z)z.hidden=true},700);
-   if(rec){rec._dot=true;try{rec.stop()}catch(_){}}else if(pend[side])pend[side]=addDot(pend[side],lang[side]);return}
-  last={t:now,x,y}},true)}
+const PMK={ja:{".":"。",",":"、","?":"？","!":"！",":":"："},zh:{".":"。",",":"，","?":"？","!":"！",":":"："},ar:{",":"،","?":"؟"},fa:{",":"،","?":"؟"},hi:{".":"।"},bn:{".":"।"},am:{".":"።",",":"፣","?":"፧"},el:{"?":";"}};
+const PEND=/[.?!:,。？！：、，،؟।።፣፧;…]$/;
+function addDot(t,k,p){p=p||".";t=(t||"").trim();if(!t)return t;const m=(PMK[k]&&PMK[k][p])||p;return t.replace(PEND,"")+m}
+{const G=new Map();let maxN=0,gEnd=0;
+ const recSide=()=>busy||(locked.A?"A":locked.B?"B":held.A?"A":held.B?"B":null);
+ function fire(p){const side=recSide();if(!side)return;
+  const ec=$("vt"+side+"Echo");if(!locked[side]&&ec)ec.textContent=addDot(ec.textContent,lang[side],p);
+  if(navigator.vibrate)navigator.vibrate(12);const mk=(PMK[lang[side]]&&PMK[lang[side]][p])||p;tst(mk);setTimeout(()=>{const z=$("vtToast");if(z)z.hidden=true},700);
+  if(rec){rec._dot=p;try{rec.stop()}catch(_){}}else if(pend[side])pend[side]=addDot(pend[side],lang[side],p)}
+ function turn(pts){let a=0,prev=null;const q=[pts[0]];for(const p of pts){const l=q[q.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)>=12)q.push(p)}
+  for(let i=1;i<q.length;i++){const ang=Math.atan2(q[i].y-q[i-1].y,q[i].x-q[i-1].x);if(prev!=null){let d=ang-prev;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;a+=d}prev=ang}return Math.abs(a)*180/Math.PI}
+ document.addEventListener("pointerdown",e=>{if(!recSide()||e.target.closest(".vtbar,.vtpop,.vtrange,button"))return;G.set(e.pointerId,{t:Date.now(),pts:[{x:e.clientX,y:e.clientY}]});if(G.size===1)maxN=0;maxN=Math.max(maxN,G.size)},true);
+ document.addEventListener("pointermove",e=>{const g=G.get(e.pointerId);if(g)g.pts.push({x:e.clientX,y:e.clientY})},true);
+ const end=e=>{const g=G.get(e.pointerId);if(!g)return;G.delete(e.pointerId);g.pts.push({x:e.clientX,y:e.clientY});
+  const d=Date.now()-g.t,f=g.pts[0],l=g.pts[g.pts.length-1];let L=0;for(let i=1;i<g.pts.length;i++)L+=Math.hypot(g.pts[i].x-g.pts[i-1].x,g.pts[i].y-g.pts[i-1].y);
+  g.small=L<18&&d<350;
+  if(maxN>=2){if(!g.small)maxN=9;if(G.size===0){if(maxN===2&&Date.now()-gEnd<400)fire(":");maxN=0}else gEnd=Date.now();return}
+  if(e.type==="pointercancel")return;
+  const side=recSide();const s=side==="B"?-1:1;const dx=(l.x-f.x)*s,dy=(l.y-f.y)*s;
+  if(g.small){fire(".");return}
+  if(L>60&&turn(g.pts)>130){fire("?");return}
+  if(Math.abs(dy)>45&&Math.abs(dx)<Math.abs(dy)*.45){fire("!");return}
+  if(dx<-15&&dy>12&&L<220){fire(",");return}};
+ document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true)}
 function listen(side,ptt,prefix){prefix=prefix||"";
  const other=side==="A"?"B":"A",me=L[lang[side]],to=L[lang[other]];
  if(!SR){$("vtAOut").textContent="הדפדפן לא תומך בזיהוי דיבור. לפתוח בכרום.";return}
  if(busy===side&&!ptt){try{rec.stop()}catch(e){}return}stop();busy=side;exitEdit(side);
- const r=rec=new SR();r.lang=me[1];r.interimResults=true;r.continuous=!!locked[side];r.maxAlternatives=1;
+ document.documentElement.classList.add("rec");const r=rec=new SR();r.lang=me[1];r.interimResults=true;r.continuous=!!locked[side];r.maxAlternatives=1;
  r._lock=!!locked[side];r._done=0;
  r.onstart=()=>{if(ptt&&!held[side]&&!locked[side]){try{r.stop()}catch(e){}}};
  const bar=$("vt"+side).parentNode;bar.classList.add("on");
  const echo=$("vt"+side+"Echo"),out=$("vt"+other+"Out");let fin="",heard="";
  echo.textContent=prefix||me[5];
- wave[side].on=true;kick(side,.5);r.onspeechstart=()=>kick(side,.8);r.onsoundstart=()=>kick(side,.4);r.onresult=e=>{kick(side,.55);if(r._lock){let it="";for(let i=Math.max(r._done,e.resultIndex||0);i<e.results.length;i++){const x=e.results[i];let t=x[0].transcript;if(x.isFinal){if(i<r._done)continue;const lf=r._lf||"";if(lf&&t.trim().startsWith(lf.trim()))t=t.trim().slice(lf.trim().length);if(t.trim())lecAppend(side,r._dot?addDot(t,lang[side]):t);r._lf=x[0].transcript;r._done=i+1}else it+=t}echo.textContent=it;return}let t="";for(const x of e.results)t+=x[0].transcript;t=(prefix+(/^(ja|zh)$/.test(lang[side])?"":" ")+t).trim();heard=t;echo.textContent=t;if(e.results[e.results.length-1].isFinal)fin=t};
+ wave[side].on=true;kick(side,.5);r.onspeechstart=()=>kick(side,.8);r.onsoundstart=()=>kick(side,.4);r.onresult=e=>{kick(side,.55);if(r._lock){let it="";for(let i=Math.max(r._done,e.resultIndex||0);i<e.results.length;i++){const x=e.results[i];let t=x[0].transcript;if(x.isFinal){if(i<r._done)continue;const lf=r._lf||"";if(lf&&t.trim().startsWith(lf.trim()))t=t.trim().slice(lf.trim().length);if(t.trim())lecAppend(side,r._dot?addDot(t,lang[side],r._dot):t);r._lf=x[0].transcript;r._done=i+1}else it+=t}echo.textContent=it;return}let t="";for(const x of e.results)t+=x[0].transcript;t=(prefix+(/^(ja|zh)$/.test(lang[side])?"":" ")+t).trim();heard=t;echo.textContent=t;if(e.results[e.results.length-1].isFinal)fin=t};
  r.onerror=e=>{echo.textContent=e.error==="not-allowed"?"🎤 ✕":me[6]};
- r.onend=()=>{if(r._ended)return;r._ended=1;wave[side].on=false;bar.classList.remove("on");if(rec===r){rec=null;busy=null}
-  if(r._lock){const left=echo.textContent.trim();if(left&&left!==me[5])lecAppend(side,r._dot?addDot(left,lang[side]):left);else if(r._dot){lecQ[side]=lecQ[side].then(()=>{if(out.dataset.lecTxt){out.textContent=addDot(out.dataset.lecTxt,lang[other]);out.dataset.lecTxt=out.textContent}})}echo.textContent="";if(locked[side]){if(busy!==side)listen(side,true)}return}
+ r.onend=()=>{if(r._ended)return;r._ended=1;setTimeout(()=>{if(!(rec||held.A||held.B||locked.A||locked.B))document.documentElement.classList.remove("rec")},80);wave[side].on=false;bar.classList.remove("on");if(rec===r){rec=null;busy=null}
+  if(r._lock){const left=echo.textContent.trim();if(left&&left!==me[5])lecAppend(side,r._dot?addDot(left,lang[side],r._dot):left);else if(r._dot){lecQ[side]=lecQ[side].then(()=>{if(out.dataset.lecTxt){out.textContent=addDot(out.dataset.lecTxt,lang[other],r._dot);out.dataset.lecTxt=out.textContent}})}echo.textContent="";if(locked[side]){if(busy!==side)listen(side,true)}return}
   if(cancelled[side]){cancelled[side]=false;lastCancel[side]=(fin||heard).trim();echo.textContent=lastSrc[side]||"";if(lastCancel[side])showUndo(side);return}
-  let t=punct((fin||heard||prefix).trim(),lang[side]);if(r._dot)t=addDot(t,lang[side]);
+  let t=punct((fin||heard||prefix).trim(),lang[side]);if(r._dot)t=addDot(t,lang[side],r._dot);
   if(ptt&&held[side]){pend[side]=t;setTimeout(()=>{if(held[side])listen(side,true,t);else if(pend[side]){const v=pend[side];pend[side]="";doTr(side,v)}},60);return}
   pend[side]="";if(!t){echo.textContent=lastSrc[side]||"";return}doTr(side,t)};
  const go=()=>{try{r.start()}catch(e){}};if(!window.__vtWarm){window.__vtWarm=1;setTimeout(go,250)}else go();
