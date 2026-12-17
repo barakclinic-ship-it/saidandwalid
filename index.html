@@ -163,7 +163,7 @@ html.dark .vtw{background:#26303d;border-bottom-color:#4b6a95;color:#eee}
 <script>try{(function(){var F={"nl":"#92383f","pl":"#9b3146","uk":"#235994","id":"#a52727","ms":"#1e1d7c","tl":"#204388","sv":"#206187","cs":"#284b71","hu":"#4f6854","ro":"#1d3d7c","fa":"#3b874d","nb":"#992d43","da":"#9c3042","fi":"#1d467c","bn":"#1d7c63","am":"#22773d","he":"#234695","ja":"#982440","en":"#1e3b7b","ko":"#1e4a82","zh":"#9c3034","th":"#423f5a","vi":"#963a36","ar":"#1d7c4c","ru":"#204386","es":"#8e3135","fr":"#1d487c","de":"#a52727","it":"#1d7c4b","pt":"#21784d","el":"#2c5e90","tr":"#a02c33","hi":"#2a7722","ka":"#9d2f3e"},g=function(k,d){try{return localStorage.getItem("targem:vt-"+k)||d}catch(e){return d}};var a=F[g("A","en")]||"#2f5f9e",b=F[g("B","ja")]||"#b3343a";document.write("<style>.vtbar.blue{background:"+a+"}.vtbar.red{background:"+b+"}<\/style>");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",b)})()}catch(e){}</script>
 </head>
 <body>
-<div id="splash" class="splash"><img src="icon-512.png?v=17" alt=""><div class="ver">v52</div></div>
+<div id="splash" class="splash"><img src="icon-512.png?v=17" alt=""><div class="ver">v53</div></div>
 <div id="vt" class="vt">
   <div class="vtbar red flip"><button class="vtbtn" id="vtB"><span class="vtl" id="vtBL"></span><span class="vts" id="vtBS"></span></button><button class="vtglobe vtspk" id="vtBSpk" aria-label="replay" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button><label class="vtglobe"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><select class="vtsel" id="vtBSel" aria-label="language"></select></label></div>
   <div class="vtp flip"><canvas class="vtwave" id="vtBWave"></canvas><div class="vtmain" id="vtBOut"></div><div class="vtsm" id="vtBEcho"></div></div>
@@ -358,18 +358,18 @@ function addDot(t,k,p){p=p||".";t=(t||"").trim();if(!t)return t;const m=(PMK[k]&
   if(rec){rec._dot=p;try{rec.stop()}catch(_){}}else if(pend[side])pend[side]=addDot(pend[side],lang[side],p)}
  function turn(pts){let a=0,prev=null;const q=[pts[0]];for(const p of pts){const l=q[q.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)>=12)q.push(p)}
   for(let i=1;i<q.length;i++){const ang=Math.atan2(q[i].y-q[i-1].y,q[i].x-q[i-1].x);if(prev!=null){let d=ang-prev;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;a+=d}prev=ang}return Math.abs(a)*180/Math.PI}
- document.addEventListener("pointerdown",e=>{if(!recSide()||e.target.closest(".vtbar,.vtpop,.vtrange,button"))return;G.set(e.pointerId,{t:Date.now(),pts:[{x:e.clientX,y:e.clientY}]});if(G.size===1)maxN=0;maxN=Math.max(maxN,G.size)},true);
+ document.addEventListener("pointerdown",e=>{if(!recSide()||e.target.closest(".vtbar,.vtpop,.vtrange,button"))return;if(LIVE.A||LIVE.B||e.target.closest(".vtdd"))return;G.set(e.pointerId,{t:Date.now(),tg:e.target,pts:[{x:e.clientX,y:e.clientY}]});if(G.size===1)maxN=0;maxN=Math.max(maxN,G.size)},true);
  document.addEventListener("pointermove",e=>{const g=G.get(e.pointerId);if(g)g.pts.push({x:e.clientX,y:e.clientY})},true);
  const end=e=>{const g=G.get(e.pointerId);if(!g)return;G.delete(e.pointerId);g.pts.push({x:e.clientX,y:e.clientY});
-  const d=Date.now()-g.t,f=g.pts[0],l=g.pts[g.pts.length-1];let L=0;for(let i=1;i<g.pts.length;i++)L+=Math.hypot(g.pts[i].x-g.pts[i-1].x,g.pts[i].y-g.pts[i-1].y);
-  g.small=L<18&&d<350;
+  const d=Date.now()-g.t,f=g.pts[0],l=g.pts[g.pts.length-1];let PL=0;for(let i=1;i<g.pts.length;i++)PL+=Math.hypot(g.pts[i].x-g.pts[i-1].x,g.pts[i].y-g.pts[i-1].y);
+  g.small=PL<18&&d<350;
   if(maxN>=2){if(!g.small)maxN=9;if(G.size===0){if(maxN===2&&Date.now()-gEnd<400)fire(":");maxN=0}else gEnd=Date.now();return}
   if(e.type==="pointercancel")return;
   const side=recSide();const s=side==="B"?-1:1;const dx=(l.x-f.x)*s,dy=(l.y-f.y)*s;
-  if(g.small){fire(".");return}
-  if(L>45&&(Math.hypot(l.x-f.x,l.y-f.y)/L<.72||turn(g.pts)>110)){fire("?");return}
+  if(g.small){if(!locked[side]&&g.tg&&g.tg.closest&&g.tg.closest("#vt"+side+"Echo")&&$("vt"+side+"Echo").textContent.trim()&&$("vt"+side+"Echo").textContent!==L[lang[side]][5]){if(rec&&busy===side){rec._dd={x:l.x,y:l.y};try{rec.stop()}catch(_){}}else if(pend[side])openLive(side,l.x,l.y,pend[side]);return}fire(".");return}
+  if(PL>45&&(Math.hypot(l.x-f.x,l.y-f.y)/PL<.72||turn(g.pts)>110)){fire("?");return}
   if(Math.abs(dy)>45&&Math.abs(dx)<Math.abs(dy)*.45){fire("!");return}
-  if(dx<-15&&dy>12&&L<220){fire(",");return}};
+  if(dx<-15&&dy>12&&PL<220){fire(",");return}};
  document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true)}
 function listen(side,ptt,prefix){prefix=prefix||"";
  const other=side==="A"?"B":"A",me=L[lang[side]],to=L[lang[other]];
@@ -387,6 +387,7 @@ function listen(side,ptt,prefix){prefix=prefix||"";
   if(r._lock){const left=echo.textContent.trim();if(left&&left!==me[5])lecAppend(side,r._dot?addDot(left,lang[side],r._dot):left);else if(r._dot){lecQ[side]=lecQ[side].then(()=>{if(out.dataset.lecTxt){out.textContent=addDot(out.dataset.lecTxt,lang[other],r._dot);out.dataset.lecTxt=out.textContent}})}echo.textContent="";if(locked[side]){if(busy!==side)listen(side,true)}return}
   if(cancelled[side]){cancelled[side]=false;lastCancel[side]=(fin||heard).trim();echo.textContent=lastSrc[side]||"";if(lastCancel[side])showUndo(side);return}
   let t=punct((fin||heard||prefix).trim(),lang[side]);if(r._dot)t=addDot(t,lang[side],r._dot);
+  if(r._dd&&ptt&&!cancelled[side]){pend[side]=t;if(t)openLive(side,r._dd.x,r._dd.y,t);else if(held[side])listen(side,true,"");return}
   if(ptt&&held[side]){pend[side]=t;setTimeout(()=>{if(held[side])listen(side,true,t);else if(pend[side]){const v=pend[side];pend[side]="";doTr(side,v)}},60);return}
   pend[side]="";if(!t){echo.textContent=lastSrc[side]||"";return}doTr(side,t)};
  const go=()=>{try{r.start()}catch(e){}};if(!window.__vtWarm){window.__vtWarm=1;setTimeout(go,250)}else go();
@@ -421,22 +422,28 @@ function suggest(side,i){const box=$("vtSug");box.innerHTML="";box.hidden=false;
  sugFill(box,side,i,v=>{$("vtPopIn").value=v;$("vtPopF").requestSubmit()})}
 const TRASH='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5h17M9 6.5V4.2h6v2.3M5.8 6.5l1.1 13.3h10.2l1.1-13.3"/></svg>';
 const KBD='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 9.5h.01M9.5 9.5h.01M13 9.5h.01M16.5 9.5h.01M7.5 14.5h9"/></svg>';
-function closeDD(){const d=document.querySelector(".vtdd");if(!d)return;const k=d.dataset.side;d.remove();const e=$("vt"+k+"Echo");if(e&&lastSrc[k]&&!e.parentNode.classList.contains("editing"))e.textContent=lastSrc[k]}
-function applyWord(k,i,v){closeDD();segs[i].s=v;const t=segs.map(x=>x.s).join("").replace(/\s{2,}/g," ").replace(/\s+([.,?!:;])/g,"$1").trim();if(t)doTr(k,t,true)}
+const LIVE={A:false,B:false};let liveCb=null;
+function closeDD(res){const d=document.querySelector(".vtdd");if(!d)return;const k=d.dataset.side;d.remove();const e=$("vt"+k+"Echo");if(e&&d._t!=null&&!e.parentNode.classList.contains("editing"))e.textContent=d._t;if(d._done){const f=d._done;d._done=null;f(res===undefined?null:res)}}
+function joinSegs(){return segs.map(x=>x.s).join("").replace(/\s{2,}/g," ").replace(/\s+([.,?!:;])/g,"$1").trim()}
+function applyWord(k,i,v){segs[i].s=v;closeDD(joinSegs())}
 function wordAt(e,x,y){let node=null,off=0;try{if(document.caretPositionFromPoint){const c=document.caretPositionFromPoint(x,y);if(c){node=c.offsetNode;off=c.offset}}else if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);if(r){node=r.startContainer;off=r.startOffset}}}catch(_){}
  if(!node||!e.contains(node))return -1;let g=0;const tw=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode())){if(n===node){g+=off;break}g+=n.length}
  let p=0;for(let i=0;i<segs.length;i++){const l=segs[i].s.length;if(g<p+l||i===segs.length-1){if(segs[i].w)return i;if(g===p&&i>0&&segs[i-1].w)return i-1;for(let d=1;d<4;d++){if(segs[i+d]&&segs[i+d].w)return i+d;if(segs[i-d]&&segs[i-d].w)return i-d}return -1}p+=l}return -1}
-function openDD(k,ev){const e=$("vt"+k+"Echo"),t=lastSrc[k];if(!t)return;
- if(document.querySelector(".vtdd")){closeDD();return}if(e.textContent!==t)return;
- segs=segment(t,L[lang[k]][1]);const i=wordAt(e,ev.clientX,ev.clientY);if(i<0)return;editSide=k;editIdx=i;typeSide=null;
+function openDD(k,ev){const t=lastSrc[k];if(!t)return;if(document.querySelector(".vtdd")){closeDD();return}if($("vt"+k+"Echo").textContent!==t)return;
+ ddCore(k,ev.clientX,ev.clientY,t,nt=>{if(nt!=null&&nt!==t&&nt)doTr(k,nt,true)})}
+function openLive(k,x,y,t){LIVE[k]=true;const fin=nt=>{LIVE[k]=false;liveCb=null;const v=(nt==null?t:nt)||"";const e=$("vt"+k+"Echo");
+  if(held[k]){pend[k]=v;e.textContent=v;listen(k,true,v)}else{pend[k]="";if(v)doTr(k,v);else e.textContent=lastSrc[k]||""}};
+ if(!ddCore(k,x,y,t,fin))fin(null)}
+function ddCore(k,x,y,t,done){const e=$("vt"+k+"Echo");e.textContent=t;
+ segs=segment(t,L[lang[k]][1]);const i=wordAt(e,x,y);if(i<0)return false;editSide=k;editIdx=i;typeSide=null;
  e.textContent="";let sel=null;segs.forEach((g,j)=>{if(g.w){const sp=document.createElement("span");sp.className="vtwd"+(j===i?" sel":"");sp.textContent=g.s;e.appendChild(sp);if(j===i)sel=sp}else e.appendChild(document.createTextNode(g.s))});
- const dd=document.createElement("div");dd.className="vtdd";dd.dataset.side=k;dd.dir=/^(he|ar|fa)$/.test(lang[k])?"rtl":"ltr";
+ const dd=document.createElement("div");dd.className="vtdd";dd.dataset.side=k;dd._t=t;dd._done=done;dd.dir=/^(he|ar|fa)$/.test(lang[k])?"rtl":"ltr";
  const sg=document.createElement("div");sg.className="sg";dd.appendChild(sg);
  const del=document.createElement("button");del.type="button";del.className="del";del.innerHTML=TRASH+"<s></s>";del.querySelector("s").textContent=segs[i].s;del.onclick=ev=>{ev.stopPropagation();applyWord(k,i,"")};dd.appendChild(del);
- const ty=document.createElement("button");ty.type="button";ty.className="ty";ty.innerHTML=KBD+"<span>…</span>";ty.onclick=ev=>{ev.stopPropagation();const d=document.querySelector(".vtdd");if(d)d.remove();openPop(k,i)};dd.appendChild(ty);
+ const ty=document.createElement("button");ty.type="button";ty.className="ty";ty.innerHTML=KBD+"<span>…</span>";ty.onclick=ev=>{ev.stopPropagation();dd._done=null;dd.remove();e.textContent=t;liveCb=done;openPop(k,i)};dd.appendChild(ty);
  e.appendChild(dd);const cx=sel.offsetLeft+sel.offsetWidth/2,half=dd.offsetWidth/2;dd.style.top=(sel.offsetTop+sel.offsetHeight+6)+"px";dd.style.left=Math.max(half-e.offsetLeft+4,Math.min(e.clientWidth+e.offsetLeft-half-4,cx))+"px";
  sugFill(sg,k,i,v=>applyWord(k,i,v));
- setTimeout(()=>{const p=e.parentNode,r=dd.getBoundingClientRect(),pr=p.getBoundingClientRect();if(r.bottom>pr.bottom||r.top<pr.top)dd.scrollIntoView({block:"nearest"})},50)}
+ setTimeout(()=>{const p=e.parentNode,r=dd.getBoundingClientRect(),pr=p.getBoundingClientRect();if(r.bottom>pr.bottom||r.top<pr.top)dd.scrollIntoView({block:"nearest"})},50);return true}
 document.addEventListener("click",ev=>{if(!ev.target.closest(".vtdd")&&!ev.target.closest(".vtsm"))closeDD()},true);
 for(const k of["A","B"])$("vt"+k+"Echo").addEventListener("click",ev=>{if(ev.target.closest(".vtdd"))return;if(busy||held.A||held.B||locked.A||locked.B)return;if(ev.currentTarget.parentNode.classList.contains("editing"))return;openDD(k,ev)});
 function segment(t,lg){try{if(window.Intl&&Intl.Segmenter){return[...new Intl.Segmenter(lg,{granularity:"word"}).segment(t)].map(x=>({s:x.segment,w:x.isWordLike}))}}catch(e){}
@@ -449,9 +456,9 @@ function enterEdit(side){const t=lastSrc[side];if(!t)return;const e=$("vt"+side+
 let typeSide=null;
 function openType(side){typeSide=side;$("vtSug").hidden=true;editIdx=-1;const pop=$("vtPop"),inp=$("vtPopIn");pop.classList.toggle("flip",side==="B");inp.dir=/^(he|ar|fa)$/.test(lang[side])?"rtl":"ltr";inp.value="";inp.placeholder=L[lang[side]][0]+" …";pop.hidden=false;setTimeout(()=>inp.focus(),30)}
 function openPop(side,i){typeSide=null;editSide=side;editIdx=i;const pop=$("vtPop"),inp=$("vtPopIn");pop.classList.toggle("flip",side==="B");inp.dir=/^(he|ar|fa)$/.test(lang[side])?"rtl":"ltr";inp.value=segs[i].s.trim();pop.hidden=false;suggest(side,i);setTimeout(()=>{inp.focus();inp.select()},30)}
-function closePop(){$("vtPop").hidden=true;$("vtPopIn").blur()}
+function closePop(){$("vtPop").hidden=true;$("vtPopIn").blur();if(liveCb){const f=liveCb;liveCb=null;f(null)}}
 $("vtPopX").onclick=closePop;
-$("vtPopF").onsubmit=ev=>{ev.preventDefault();if(typeSide){const sd=typeSide,v=$("vtPopIn").value.trim();typeSide=null;closePop();if(v){exitEdit(sd);doTr(sd,v)}return}const v=$("vtPopIn").value.trim();const side=editSide;closePop();if(side==null||editIdx<0)return;
+$("vtPopF").onsubmit=ev=>{ev.preventDefault();if(typeSide){const sd=typeSide,v=$("vtPopIn").value.trim();typeSide=null;closePop();if(v){exitEdit(sd);doTr(sd,v)}return}const v=$("vtPopIn").value.trim();const side=editSide;const cb=liveCb;liveCb=null;closePop();if(cb){if(editIdx>=0)segs[editIdx].s=v;cb(joinSegs());return}if(side==null||editIdx<0)return;
  if(v)segs[editIdx].s=v;else segs[editIdx].s="";const t=segs.map(x=>x.s).join("").replace(/\s{2,}/g," ").trim();
  const p=$("vt"+side+"Echo").parentNode;p.classList.remove("editing");if(t)doTr(side,t,true)};
 for(const k of["A","B"]){const b=$("vt"+k),bar=b.parentNode;let sx=0,sy=0;
@@ -468,7 +475,7 @@ for(const k of["A","B"]){const b=$("vt"+k),bar=b.parentNode;let sx=0,sy=0;
   const unlock=()=>{locked[k]=false;wake(false);bar.classList.remove("locked");pan.classList.remove("live");if(rec){try{rec.stop()}catch(_){}}setTimeout(()=>{const o=$("vt"+(k==="A"?"B":"A")+"Out");delete o.parentNode.dataset.lec;delete o.dataset.lecTxt},1500)};
   const lock=()=>{held[k]=false;locked[k]=true;lecLog[k]=[];showSave(k);wake(true);b.classList.remove("hold");bar.classList.remove("holding","near");bar.classList.add("locked");if(rec)rec._lock=true,rec._done=0;const o=$("vt"+(k==="A"?"B":"A")+"Out");o.textContent="";o.dataset.lecTxt="";o.parentNode.dataset.lec="1";if(navigator.vibrate)navigator.vibrate(30)};
   const down=e=>{if(e.button>0)return;e.preventDefault();if(locked[k]){unlock();return}try{b.setPointerCapture(e.pointerId)}catch(_){}if(held[k])return;held[k]=true;cancelled[k]=false;sx=e.clientX||0;sy=e.clientY||0;bar.style.setProperty("--dx","0");b.classList.add("hold");bar.classList.add("holding");pan.classList.add("live");$("vt"+k+"Undo").hidden=true;unlockAudio();if(navigator.vibrate)navigator.vibrate(15);listen(k,true)};
-  const up=()=>{if(!held[k])return;held[k]=false;b.classList.remove("hold");bar.classList.remove("holding","near");pan.classList.remove("live");if(busy===k&&rec){try{rec.stop()}catch(_){}}else if(pend[k]){const v=pend[k];pend[k]="";doTr(k,v)}};
+  const up=()=>{if(!held[k])return;held[k]=false;b.classList.remove("hold");bar.classList.remove("holding","near");pan.classList.remove("live");if(busy===k&&rec){try{rec.stop()}catch(_){}}else if(pend[k]&&!LIVE[k]){const v=pend[k];pend[k]="";doTr(k,v)}};
   const cancel=()=>{held[k]=false;cancelled[k]=true;if(!(busy===k&&rec)){lastCancel[k]=pend[k];pend[k]="";cancelled[k]=false;if(lastCancel[k])showUndo(k)}b.classList.remove("hold");bar.classList.remove("holding","near");pan.classList.remove("live");if(rec){try{rec.abort()}catch(_){}}wave[k].on=false;bar.classList.remove("on");
    pop.classList.remove("go");void pop.offsetWidth;pop.classList.add("go");if(navigator.vibrate)navigator.vibrate([20,40,20])};
   b.addEventListener("pointerdown",down);b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up);b.addEventListener("lostpointercapture",up);
