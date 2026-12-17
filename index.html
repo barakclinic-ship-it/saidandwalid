@@ -132,7 +132,7 @@ body{overflow:hidden;overscroll-behavior:none}
 <script>try{(function(){var F={"nl":"#92383f","pl":"#9b3146","uk":"#235994","id":"#a52727","ms":"#1e1d7c","tl":"#204388","sv":"#206187","cs":"#284b71","hu":"#4f6854","ro":"#1d3d7c","fa":"#3b874d","nb":"#992d43","da":"#9c3042","fi":"#1d467c","bn":"#1d7c63","am":"#22773d","he":"#234695","ja":"#982440","en":"#1e3b7b","ko":"#1e4a82","zh":"#9c3034","th":"#423f5a","vi":"#963a36","ar":"#1d7c4c","ru":"#204386","es":"#8e3135","fr":"#1d487c","de":"#a52727","it":"#1d7c4b","pt":"#21784d","el":"#2c5e90","tr":"#a02c33","hi":"#2a7722","ka":"#9d2f3e"},g=function(k,d){try{return localStorage.getItem("targem:vt-"+k)||d}catch(e){return d}};var a=F[g("A","en")]||"#2f5f9e",b=F[g("B","ja")]||"#b3343a";document.write("<style>.vtbar.blue{background:"+a+"}.vtbar.red{background:"+b+"}<\/style>");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",b)})()}catch(e){}</script>
 </head>
 <body>
-<div id="splash" class="splash"><img src="icon-512.png?v=17" alt=""><div class="ver">v46</div></div>
+<div id="splash" class="splash"><img src="icon-512.png?v=17" alt=""><div class="ver">v47</div></div>
 <div id="vt" class="vt">
   <div class="vtbar red flip"><button class="vtbtn" id="vtB"><span class="vtl" id="vtBL"></span><span class="vts" id="vtBS"></span></button><button class="vtglobe vtspk" id="vtBSpk" aria-label="replay" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button><label class="vtglobe"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><select class="vtsel" id="vtBSel" aria-label="language"></select></label></div>
   <div class="vtp flip"><canvas class="vtwave" id="vtBWave"></canvas><div class="vtmain" id="vtBOut"></div><div class="vtsm" id="vtBEcho"></div></div>
@@ -285,7 +285,35 @@ document.addEventListener("click",e=>{const m=$("vtSaveMenu");if(e.target.closes
   if(f==="c"){if(bt.dataset.sure){const sel=new Set(rangeSel());LOG=LOG.filter(x=>!sel.has(x));logSave();m.hidden=true;delete bt.dataset.sure;bt.textContent=rgs()[5]}else{bt.dataset.sure="1";bt.textContent=rgs()[7]}return}
   if(f==="p"){bt.textContent="PDF …";bt.disabled=true;prepPdf().then(file=>{m.hidden=true;bt.textContent="PDF";bt.disabled=false;shareFile(file)}).catch(()=>{bt.textContent="PDF ✕";bt.disabled=false});return}
   return}if(!m.hidden&&!e.target.closest("#vtSaveMenu"))m.hidden=true});
-function lecAppend(side,seg){seg=(seg||"").trim();if(!seg)return;const other=side==="A"?"B":"A",me=L[lang[side]],to=L[lang[other]],out=$("vt"+other+"Out");
+const PQ={he:/^(מה|מי|איפה|איך|למה|מתי|כמה|האם|לאן|מאיפה|איזה|איזו|אילו|מדוע|כיצד|היכן)(\s|$)/,
+ en:/^(what|where|when|why|who|whom|whose|how|which|is|are|am|do|does|did|can|could|would|will|should|shall|may|have|has|was|were|isn't|aren't|don't|doesn't|didn't|can't|won't|wouldn't|couldn't)\b/i,
+ ja:/(か|かな|かね|でしょうか|どこ|いくら|なに|何|誰|だれ|いつ|なんで|どうして)$/,ko:/(까|까요|나요|니|냐|ㄹ까)$|^(뭐|어디|언제|왜|누가|누구|어떻게|얼마|무슨|어느)/,
+ zh:/(吗|嗎|呢)$|(什么|什麼|哪|谁|誰|为什么|為什麼|怎么|怎麼|多少|几点|幾點)/,
+ ar:/^(هل|ما|ماذا|أين|اين|متى|لماذا|كيف|كم|أي)(\s|$)/,fa:/^(آیا|چی|چه|کجا|کی|چرا|چطور|چند|کدام)(\s|$)|(چیه|کجاست|چنده|چطوره)$/,
+ ru:/^(что|где|когда|почему|зачем|кто|как|сколько|какой|какая|какие|куда|откуда|чей)(\s|$)|\sли(\s|$)/i,uk:/^(що|де|коли|чому|навіщо|хто|як|скільки|який|яка|які|куди|звідки|чи)(\s|$)/i,
+ es:/^(qué|que es|dónde|donde|cuándo|cuando|por qué|quién|quien|cómo|cuánto|cuanto|cuál|cual|hay|puedo|puede|tienes|tiene)(\s|$)/i,
+ fr:/^(qu'est-ce|est-ce|où|quand|pourquoi|qui|comment|combien|quel|quelle|quels|quelles|que)(\s|$|')|-(t-)?(il|elle|on|vous|tu|nous|ils)\b/i,
+ de:/^(was|wo|wann|warum|wieso|weshalb|wer|wen|wem|wie|welche|welcher|welches|wieviel|wohin|woher|ist|sind|hast|haben|hat|kannst|können|kann|gibt|bist|darf|dürfen|möchten|willst)(\s|$)/i,
+ it:/^(cosa|che cosa|dove|quando|perché|perche|chi|come|quanto|quanta|quanti|quale|quali|c'è)(\s|$)/i,
+ pt:/^(o que|onde|quando|por que|porque|quem|como|quanto|quanta|qual|quais|tem|pode|posso)(\s|$)/i,
+ nl:/^(wat|waar|wanneer|waarom|wie|hoe|welke|welk|hoeveel|is|zijn|heb|heeft|hebt|kan|kun|kunt|mag|wil)(\s|$)/i,
+ tr:/(\s|^)m[ıiuü](s[ıiuü]n([ıiuü]z)?|y[ıiuü]m|y[ıiuü]z|d[ıiuü]r|s[ıiuü]n[ıiuü]z)?(\s|$)|(\s|^)(ne|nerede|nereye|nasıl|neden|niye|kim|kaç|hangi)(\s|$)/i,
+ el:/^(τι|πού|που|πότε|γιατί|ποιος|ποια|ποιο|πώς|πόσο|πόσα|μήπως)(\s|$)/i,
+ pl:/^(co|gdzie|kiedy|dlaczego|kto|jak|ile|który|która|czy)(\s|$)/i,id:/^(apa|di mana|dimana|kapan|mengapa|kenapa|siapa|bagaimana|berapa|apakah)(\s|$)|\b(kah)$/i,ms:/^(apa|di mana|bila|mengapa|kenapa|siapa|bagaimana|berapa|adakah|bolehkah)(\s|$)/i,
+ sv:/^(vad|var|när|varför|vem|hur|vilken|vilket|vilka|är|har|kan)(\s|$)/i,nb:/^(hva|hvor|når|hvorfor|hvem|hvordan|hvilken|er|har|kan)(\s|$)/i,da:/^(hvad|hvor|hvornår|hvorfor|hvem|hvordan|hvilken|er|har|kan)(\s|$)/i,
+ cs:/^(co|kde|kdy|proč|kdo|jak|kolik|který|která)(\s|$)/i,ro:/^(ce|unde|când|cand|de ce|cine|cum|cât|cat|care)(\s|$)/i,fi:/^(mitä|missä|milloin|miksi|kuka|miten|kuinka|mikä|paljonko)(\s|$)|\S(ko|kö)(\s|$)/i,
+ hu:/^(mi|hol|mikor|miért|ki|hogy|hogyan|mennyi|melyik)(\s|$)/i,vi:/(không|chưa|à|hả|nhỉ)$|^(cái gì|ở đâu|khi nào|tại sao|ai|thế nào|bao nhiêu)/i,tl:/^(ano|saan|kailan|bakit|sino|paano|magkano|alin)(\s|$)|\bba\b/i,
+ hi:/^(क्या|कहाँ|कहां|कब|क्यों|कौन|कैसे|कितना|कितने)(\s|$)/,bn:/^(কি|কী|কোথায়|কখন|কেন|কে|কিভাবে|কত)(\s|$)|(কি|কী)$/};
+const PM={ja:["。","？"],zh:["。","？"],ar:[".","؟"],fa:[".","؟"],hi:["।","?"],bn:["।","?"],am:["።","፧"],el:[".",";"],th:["",""],ka:[".","?"]};
+function punct(t,k){t=(t||"").trim();if(!t)return t;if(/[.?!。？！؟।;።፧…]$/.test(t))return t;
+ const m=PM[k]||[".","?"];if(!m[0])return t;
+ const i=Math.max(...[".","?","!","。","？","！","؟","।","።","፧"].map(c=>t.lastIndexOf(c)))+1;
+ let head=t.slice(0,i),seg=t.slice(i).trim();if(!seg)return t;
+ if(!/^(ja|zh|ko|th|ar|fa|he|hi|bn|am|ka)$/.test(k))seg=seg.charAt(0).toLocaleUpperCase(L[k]?L[k][1]:undefined)+seg.slice(1);
+ const q=PQ[k]&&PQ[k].test(seg.replace(/[¿¡]/g,""));
+ if(q&&k==="es"&&!seg.startsWith("¿"))seg="¿"+seg;
+ const cjk=/^(ja|zh)$/.test(k);return (head?head+(cjk?"":" "):"")+seg+(q?m[1]:m[0])}
+function lecAppend(side,seg){seg=punct(seg,lang[side]);seg=(seg||"").trim();if(!seg)return;const other=side==="A"?"B":"A",me=L[lang[side]],to=L[lang[other]],out=$("vt"+other+"Out");
  lecQ[side]=lecQ[side].then(async()=>{const res=await tr(seg,me[2],to[2]);if(!res)return;lecLog[side].push({d:new Date(),src:seg,tr:res});logAdd(lang[side],lang[side==="A"?"B":"A"],seg,res);out.parentNode.dataset.lec="1";out.textContent=(out.dataset.lecTxt?out.dataset.lecTxt+" ":"")+res;out.dataset.lecTxt=out.textContent;out.dataset.used="1";last[other]=[res,to[1]];$("vt"+other+"Spk").disabled=false;const p=out.parentNode;p.scrollTop=p.scrollHeight})}
 function listen(side,ptt,prefix){prefix=prefix||"";
  const other=side==="A"?"B":"A",me=L[lang[side]],to=L[lang[other]];
@@ -297,12 +325,12 @@ function listen(side,ptt,prefix){prefix=prefix||"";
  const bar=$("vt"+side).parentNode;bar.classList.add("on");
  const echo=$("vt"+side+"Echo"),out=$("vt"+other+"Out");let fin="",heard="";
  echo.textContent=prefix||me[5];
- wave[side].on=true;kick(side,.5);r.onspeechstart=()=>kick(side,.8);r.onsoundstart=()=>kick(side,.4);r.onresult=e=>{kick(side,.55);if(r._lock){let it="";for(let i=Math.max(r._done,e.resultIndex||0);i<e.results.length;i++){const x=e.results[i];let t=x[0].transcript;if(x.isFinal){if(i<r._done)continue;const lf=r._lf||"";if(lf&&t.trim().startsWith(lf.trim()))t=t.trim().slice(lf.trim().length);if(t.trim())lecAppend(side,t);r._lf=x[0].transcript;r._done=i+1}else it+=t}echo.textContent=it;return}let t="";for(const x of e.results)t+=x[0].transcript;t=(prefix+" "+t).trim();heard=t;echo.textContent=t;if(e.results[e.results.length-1].isFinal)fin=t};
+ wave[side].on=true;kick(side,.5);r.onspeechstart=()=>kick(side,.8);r.onsoundstart=()=>kick(side,.4);r.onresult=e=>{kick(side,.55);if(r._lock){let it="";for(let i=Math.max(r._done,e.resultIndex||0);i<e.results.length;i++){const x=e.results[i];let t=x[0].transcript;if(x.isFinal){if(i<r._done)continue;const lf=r._lf||"";if(lf&&t.trim().startsWith(lf.trim()))t=t.trim().slice(lf.trim().length);if(t.trim())lecAppend(side,t);r._lf=x[0].transcript;r._done=i+1}else it+=t}echo.textContent=it;return}let t="";for(const x of e.results)t+=x[0].transcript;t=(prefix+(/^(ja|zh)$/.test(lang[side])?"":" ")+t).trim();heard=t;echo.textContent=t;if(e.results[e.results.length-1].isFinal)fin=t};
  r.onerror=e=>{echo.textContent=e.error==="not-allowed"?"🎤 ✕":me[6]};
  r.onend=()=>{if(r._ended)return;r._ended=1;wave[side].on=false;bar.classList.remove("on");if(rec===r){rec=null;busy=null}
   if(r._lock){const left=echo.textContent.trim();if(left&&left!==me[5])lecAppend(side,left);echo.textContent="";if(locked[side]){if(busy!==side)listen(side,true)}return}
   if(cancelled[side]){cancelled[side]=false;lastCancel[side]=(fin||heard).trim();echo.textContent=lastSrc[side]||"";if(lastCancel[side])showUndo(side);return}
-  const t=(fin||heard||prefix).trim();
+  const t=punct((fin||heard||prefix).trim(),lang[side]);
   if(ptt&&held[side]){pend[side]=t;setTimeout(()=>{if(held[side])listen(side,true,t);else if(pend[side]){const v=pend[side];pend[side]="";doTr(side,v)}},60);return}
   pend[side]="";if(!t){echo.textContent=lastSrc[side]||"";return}doTr(side,t)};
  const go=()=>{try{r.start()}catch(e){}};if(!window.__vtWarm){window.__vtWarm=1;setTimeout(go,250)}else go();
